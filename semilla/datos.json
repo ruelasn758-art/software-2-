@@ -97,7 +97,7 @@
    "codigo": "US-2026-0003",
    "rol": "ciudadano",
    "usuario": "mariaq",
-   "clave_hash": "scrypt:32768:8:1$88RnsjbASGQ7vJ46$c88bbaaef2d21c1070c0618ec790846c85f0b5760fe8138766537210b4a0bb6a311d336f0cc083627f8bff934e1af3f34a6150c5df0b222de13c84181f1368f8",
+   "clave_hash": "scrypt:32768:8:1$l4YhB2sr1OUjiTsg$94b0fe1468acec981ff86a182ca43d3f3414a68d3322cd02ea1a49d78053ab7b3e64dbb86646f4b811c98ee55e2c3bf3cf5f57578821d120f7108a93ab6b7ac1",
    "nombre": "Maria Quispe Mamani",
    "dni": "45678901",
    "dni_foto": "20261009163539_cb489c95.png",
