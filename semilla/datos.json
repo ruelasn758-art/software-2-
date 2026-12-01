@@ -1,0 +1,739 @@
+{
+ "areas": [
+  {
+   "id": 1,
+   "codigo": "AR-OP",
+   "nombre": "Sub Gerencia de Obras Públicas y Mantenimiento",
+   "dependencia": "municipal"
+  },
+  {
+   "id": 2,
+   "codigo": "AR-LP",
+   "nombre": "Sub Gerencia de Limpieza Pública y Recolección",
+   "dependencia": "municipal"
+  },
+  {
+   "id": 3,
+   "codigo": "AR-AP",
+   "nombre": "Área de Alumbrado Público",
+   "dependencia": "externa"
+  },
+  {
+   "id": 4,
+   "codigo": "AR-SD",
+   "nombre": "Área de Operaciones de Agua y Alcantarillado",
+   "dependencia": "externa"
+  }
+ ],
+ "categorias": [
+  {
+   "id": 1,
+   "codigo": "CAT-BCH",
+   "nombre": "Bache",
+   "tipo": "urbana",
+   "area_id": 1
+  },
+  {
+   "id": 2,
+   "codigo": "CAT-BSR",
+   "nombre": "Basura",
+   "tipo": "urbana",
+   "area_id": 2
+  },
+  {
+   "id": 3,
+   "codigo": "CAT-LUM",
+   "nombre": "Luminaria",
+   "tipo": "urbana",
+   "area_id": 3
+  },
+  {
+   "id": 4,
+   "codigo": "CAT-FUG",
+   "nombre": "Fuga",
+   "tipo": "urbana",
+   "area_id": 4
+  }
+ ],
+ "usuarios": [
+  {
+   "id": 1,
+   "codigo": "US-2026-0001",
+   "rol": "administrador",
+   "usuario": "admin",
+   "clave_hash": "scrypt:32768:8:1$AZMQiUbzXGaa70s0$42ac763ea9f1ce2c83da142e3330a91926623c51b0eff852195ee87b2f8b899be984b4668d37aa2f009d9b0d780ffa6c8c677ac65fcb5845665832e18b01e59e",
+   "nombre": "Administrador municipal",
+   "dni": "10000001",
+   "dni_foto": null,
+   "telefono": "951000001",
+   "direccion": "Plaza de Armas, Puno",
+   "referencia": null,
+   "estado": "Verificado",
+   "area_id": null,
+   "motivo": null,
+   "creado_en": "2026-10-09 16:34:02",
+   "verificado_en": "2026-10-09 16:34:02"
+  },
+  {
+   "id": 2,
+   "codigo": "US-2026-0002",
+   "rol": "operador",
+   "usuario": "operador",
+   "clave_hash": "scrypt:32768:8:1$n5FPauh4RFFQwAbE$0ba314dc1146145d5888f1598b64458f2f981f96c2dff1c0d074952b72f85e415e2bcb5793f222f4e5094b02903059324147fc8b4441347b2a46ea2f7615e4af",
+   "nombre": "Técnico de Alumbrado",
+   "dni": "10000002",
+   "dni_foto": null,
+   "telefono": "951000002",
+   "direccion": "Jr. Lima, Puno",
+   "referencia": null,
+   "estado": "Verificado",
+   "area_id": 3,
+   "motivo": null,
+   "creado_en": "2026-10-09 16:34:02",
+   "verificado_en": "2026-10-09 16:34:02"
+  },
+  {
+   "id": 3,
+   "codigo": "US-2026-0003",
+   "rol": "ciudadano",
+   "usuario": "mariaq",
+   "clave_hash": "scrypt:32768:8:1$88RnsjbASGQ7vJ46$c88bbaaef2d21c1070c0618ec790846c85f0b5760fe8138766537210b4a0bb6a311d336f0cc083627f8bff934e1af3f34a6150c5df0b222de13c84181f1368f8",
+   "nombre": "Maria Quispe Mamani",
+   "dni": "45678901",
+   "dni_foto": "20261009163539_cb489c95.png",
+   "telefono": "951234567",
+   "direccion": "Jr. Tacna 450, Barrio Magisterial",
+   "referencia": "Frente al colegio",
+   "estado": "Verificado",
+   "area_id": null,
+   "motivo": null,
+   "creado_en": "2026-10-09 16:35:39",
+   "verificado_en": "2026-10-09 16:35:55"
+  },
+  {
+   "id": 4,
+   "codigo": "US-HIST-0004",
+   "rol": "ciudadano",
+   "usuario": "historico-importado",
+   "clave_hash": "!sin-acceso",
+   "nombre": "Reportante historico",
+   "dni": null,
+   "dni_foto": null,
+   "telefono": null,
+   "direccion": null,
+   "referencia": null,
+   "estado": "Suspendido",
+   "area_id": null,
+   "motivo": null,
+   "creado_en": "2026-10-21 14:59:15.242624",
+   "verificado_en": null
+  },
+  {
+   "id": 5,
+   "codigo": "US-2026-0004",
+   "rol": "operador",
+   "usuario": "muni_obras",
+   "clave_hash": "scrypt:32768:8:1$CeWcqMKp3OE4uOjX$a42f614dc2468327ec6631fd248d8221518822a6d6420b596c7cf93121ac40df5ea635b9fb727b1b634553a37b033c39cd98c20cc8f1f6963421ed672eaf12cd",
+   "nombre": "Sub Gerencia de Obras Públicas y Mantenimiento",
+   "dni": null,
+   "dni_foto": null,
+   "telefono": null,
+   "direccion": null,
+   "referencia": null,
+   "estado": "Verificado",
+   "area_id": 1,
+   "motivo": null,
+   "creado_en": "2026-10-27 18:53:26.376359",
+   "verificado_en": "2026-10-27 18:53:26.376359"
+  },
+  {
+   "id": 6,
+   "codigo": "US-2026-0005",
+   "rol": "operador",
+   "usuario": "muni_limpieza",
+   "clave_hash": "scrypt:32768:8:1$lFNfwa0WHJ1ZeUK0$aa8ae981e0ea9fce958ca3fe47ab8761b74e96c4f7c589f60befb0a58307eed0a668a45dee1b483ce03c57bccb51b0b86771d8ffca5b45a885a268a0597da1dd",
+   "nombre": "Sub Gerencia de Limpieza Pública y Recolección",
+   "dni": null,
+   "dni_foto": null,
+   "telefono": null,
+   "direccion": null,
+   "referencia": null,
+   "estado": "Verificado",
+   "area_id": 2,
+   "motivo": null,
+   "creado_en": "2026-10-27 18:53:26.376359",
+   "verificado_en": "2026-10-27 18:53:26.376359"
+  },
+  {
+   "id": 7,
+   "codigo": "US-2026-0006",
+   "rol": "operador",
+   "usuario": "electropuno",
+   "clave_hash": "scrypt:32768:8:1$BBsDEt307zNf7vJe$a54a770a9831e915655040eeaaceecffaea13d80c47dc2033ec314afb86efffe1b51d2bc9e3118b56d8ceac48faf5a33cea90d8c6c1c1652c30b7c22c416aef3",
+   "nombre": "Área de Alumbrado Público",
+   "dni": null,
+   "dni_foto": null,
+   "telefono": null,
+   "direccion": null,
+   "referencia": null,
+   "estado": "Verificado",
+   "area_id": 3,
+   "motivo": null,
+   "creado_en": "2026-10-27 18:53:26.376359",
+   "verificado_en": "2026-10-27 18:53:26.376359"
+  },
+  {
+   "id": 8,
+   "codigo": "US-2026-0007",
+   "rol": "operador",
+   "usuario": "emsapuno",
+   "clave_hash": "scrypt:32768:8:1$8TBUezgZQNYHI0Zk$02fab2103ee4848d9e4bbe40c22887541c0bacd562dfb06056915f24eee55288fb1bc585f9b14d7fb2ea611ca832f7534adaf34ac6993221d106555c8efef368",
+   "nombre": "Área de Operaciones de Agua y Alcantarillado",
+   "dni": null,
+   "dni_foto": null,
+   "telefono": null,
+   "direccion": null,
+   "referencia": null,
+   "estado": "Verificado",
+   "area_id": 4,
+   "motivo": null,
+   "creado_en": "2026-10-27 18:53:26.376359",
+   "verificado_en": "2026-10-27 18:53:26.376359"
+  },
+  {
+   "id": 9,
+   "codigo": "US-2026-0008",
+   "rol": "ciudadano",
+   "usuario": "nademir",
+   "clave_hash": "scrypt:32768:8:1$jXKxba7XfoZ87oUx$7e1d42c62ccb5be9c926aa9c581b264358a1c4fda9982c1a122edf2339c3a2f462fa33fd5f5c011ec6d06d0643b53751d04f1f8be6bd223c850c8693acd730bd",
+   "nombre": "ademir",
+   "dni": "75670692",
+   "dni_foto": "20261106174240_1cb49280.jpeg",
+   "telefono": "933114933",
+   "direccion": "jr. deustua 1024",
+   "referencia": "estadio",
+   "estado": "Verificado",
+   "area_id": null,
+   "motivo": null,
+   "creado_en": "2026-11-06 17:42:40",
+   "verificado_en": "2026-11-06 17:45:23"
+  }
+ ],
+ "reportes": [
+  {
+   "id": 1,
+   "codigo": "PR-2026-0001",
+   "foto": "20261009162933_3e786a92.png",
+   "lat": -15.8402,
+   "lng": -70.0219,
+   "descripcion": "Luminaria apagada frente al mercado Laykakota, poste 12.",
+   "estado": "En proceso",
+   "ciudadano_nombre": "Ana Quispe",
+   "ciudadano_contacto": "951111111",
+   "categoria_id": 3,
+   "area_id": 3,
+   "creado_en": "2026-10-09 16:29:33",
+   "usuario_id": 4,
+   "verificado_sitio": 1,
+   "operador_id": 2,
+   "referencia": null,
+   "direccion_mapa": null
+  },
+  {
+   "id": 2,
+   "codigo": "PR-2026-0002",
+   "foto": "20261009163556_8aef6f35.png",
+   "lat": -15.8402,
+   "lng": -70.0219,
+   "descripcion": "Bache profundo en Jr Tacna frente a mi vivienda, peligroso para motos.",
+   "estado": "Reportado",
+   "ciudadano_nombre": "Maria Quispe Mamani",
+   "ciudadano_contacto": "951234567",
+   "categoria_id": 1,
+   "area_id": 1,
+   "creado_en": "2026-10-09 16:35:56",
+   "usuario_id": 3,
+   "verificado_sitio": 0,
+   "operador_id": null,
+   "referencia": null,
+   "direccion_mapa": null
+  },
+  {
+   "id": 3,
+   "codigo": "PR-2026-0003",
+   "foto": "20261027183120_dc7857e4.jpg",
+   "lat": -15.82366,
+   "lng": -70.017438,
+   "descripcion": "Basura en la u",
+   "estado": "Reportado",
+   "ciudadano_nombre": "Maria Quispe Mamani",
+   "ciudadano_contacto": "951234567",
+   "categoria_id": 2,
+   "area_id": 2,
+   "creado_en": "2026-10-27 18:31:20",
+   "usuario_id": 3,
+   "verificado_sitio": 0,
+   "operador_id": null,
+   "referencia": "",
+   "direccion_mapa": "-15.82366, -70.01744"
+  },
+  {
+   "id": 4,
+   "codigo": "PR-2026-0004",
+   "foto": "20261027185731_b6d8170c.jpeg",
+   "lat": -15.823547,
+   "lng": -70.017678,
+   "descripcion": "un bache\r\nen la pista garnde muy muy grande demasiado grande gigantesco parece un crater :))",
+   "estado": "Reportado",
+   "ciudadano_nombre": "Maria Quispe Mamani",
+   "ciudadano_contacto": "951234567",
+   "categoria_id": 1,
+   "area_id": 1,
+   "creado_en": "2026-10-27 18:57:31",
+   "usuario_id": 3,
+   "verificado_sitio": 0,
+   "operador_id": null,
+   "referencia": "en el pin p burro",
+   "direccion_mapa": "Escuela Profesional de Ingeniería de Sistemas, Avenida Sesquicentenario, Vallecito, Alto Puno, Puno, 21000, Perú"
+  },
+  {
+   "id": 5,
+   "codigo": "PR-2026-0005",
+   "foto": "20261027190552_f85c8ab4.jpeg",
+   "lat": -15.823655,
+   "lng": -70.017674,
+   "descripcion": "veo un bache muy muy grande cnsajfhkajfjskgñsgku",
+   "estado": "Reportado",
+   "ciudadano_nombre": "Maria Quispe Mamani",
+   "ciudadano_contacto": "951234567",
+   "categoria_id": 1,
+   "area_id": 1,
+   "creado_en": "2026-10-27 19:05:52",
+   "usuario_id": 3,
+   "verificado_sitio": 0,
+   "operador_id": null,
+   "referencia": "en el mismo pin",
+   "direccion_mapa": "Escuela Profesional de Ingeniería de Sistemas, Avenida Sesquicentenario, Vallecito, Alto Puno, Puno, 21000, Perú"
+  },
+  {
+   "id": 6,
+   "codigo": "PR-2026-0006",
+   "foto": "20261029210604_8ca08423.jpeg",
+   "lat": -15.834019,
+   "lng": -70.022135,
+   "descripcion": "veo un bache que no deja circular a los vehiculos",
+   "estado": "Reportado",
+   "ciudadano_nombre": "Maria Quispe Mamani",
+   "ciudadano_contacto": "951234567",
+   "categoria_id": 1,
+   "area_id": 1,
+   "creado_en": "2026-10-29 21:06:05",
+   "usuario_id": 3,
+   "verificado_sitio": 0,
+   "operador_id": null,
+   "referencia": "donde esta el pin",
+   "direccion_mapa": "Avenida Simón Bolívar, Pampilla del Lago, Laykakota, Puno, 21001, Perú"
+  },
+  {
+   "id": 7,
+   "codigo": "PR-2026-0007",
+   "foto": "20261029211539_1d093785.jpeg",
+   "lat": -15.841743,
+   "lng": -70.021449,
+   "descripcion": "fskg.bsnbgljbsfknzk.bgLg",
+   "estado": "Reportado",
+   "ciudadano_nombre": "Maria Quispe Mamani",
+   "ciudadano_contacto": "951234567",
+   "categoria_id": 1,
+   "area_id": 1,
+   "creado_en": "2026-10-29 21:15:39",
+   "usuario_id": 3,
+   "verificado_sitio": 0,
+   "operador_id": null,
+   "referencia": "fasfsdds",
+   "direccion_mapa": "Avenida El Sol, Progreso, Laykakota, Puno, 05151, Perú"
+  },
+  {
+   "id": 8,
+   "codigo": "PR-2026-0008",
+   "foto": "20261029212055_df337821.jpeg",
+   "lat": -15.839091,
+   "lng": -70.023231,
+   "descripcion": "hay un bache que no deja psar a los vehiculos y esta demasiado grande",
+   "estado": "En proceso",
+   "ciudadano_nombre": "Maria Quispe Mamani",
+   "ciudadano_contacto": "951234567",
+   "categoria_id": 1,
+   "area_id": 1,
+   "creado_en": "2026-10-29 21:20:55",
+   "usuario_id": 3,
+   "verificado_sitio": 1,
+   "operador_id": 5,
+   "referencia": "Plaza de Armas",
+   "direccion_mapa": "America Inn, 320, Jirón del Puerto, Victoria, Laykakota, Puno, 21001, Perú"
+  },
+  {
+   "id": 9,
+   "codigo": "PR-2026-0009",
+   "foto": "20261030175759_2cb76c4a.jpeg",
+   "lat": -15.823604,
+   "lng": -70.017647,
+   "descripcion": "bache enorme que malogra el paisaje",
+   "estado": "Reportado",
+   "ciudadano_nombre": "Maria Quispe Mamani",
+   "ciudadano_contacto": "951234567",
+   "categoria_id": 1,
+   "area_id": 1,
+   "creado_en": "2026-10-30 17:57:59",
+   "usuario_id": 3,
+   "verificado_sitio": 0,
+   "operador_id": null,
+   "referencia": "fsfdsfs",
+   "direccion_mapa": "Escuela Profesional de Ingeniería de Sistemas, Avenida Sesquicentenario, Vallecito, Alto Puno, Puno, 21000, Perú"
+  },
+  {
+   "id": 10,
+   "codigo": "PR-2026-0010",
+   "foto": "20261030182021_cceb2019.jpeg",
+   "lat": -15.823592,
+   "lng": -70.017613,
+   "descripcion": "vaslfusbgrsgdrhd",
+   "estado": "En proceso",
+   "ciudadano_nombre": "Maria Quispe Mamani",
+   "ciudadano_contacto": "951234567",
+   "categoria_id": 1,
+   "area_id": 1,
+   "creado_en": "2026-10-30 18:20:21",
+   "usuario_id": 3,
+   "verificado_sitio": 1,
+   "operador_id": 5,
+   "referencia": "fasgfhgf",
+   "direccion_mapa": "Escuela Profesional de Ingeniería de Sistemas, Avenida Sesquicentenario, Vallecito, Alto Puno, Puno, 21000, Perú"
+  }
+ ],
+ "evidencias": [
+  {
+   "id": 3,
+   "codigo": "EV-2026-0001",
+   "fotografia": "20261009162949_ddab2a40.png",
+   "fecha": "09/10/2026",
+   "reporte_id": 1
+  },
+  {
+   "id": 12,
+   "codigo": "EV-2026-0002",
+   "fotografia": "20261030182206_f04db19e.jpeg",
+   "fecha": "30/10/2026",
+   "reporte_id": 10
+  }
+ ],
+ "notificaciones": [
+  {
+   "id": 1,
+   "codigo": "NT-2026-0001",
+   "mensaje": "Tu reporte PR-2026-0001 fue registrado y asignado a Alumbrado Público. Estado: Reportado.",
+   "estado": "Enviada",
+   "reporte_id": 1,
+   "creado_en": "2026-10-09 16:29:33"
+  },
+  {
+   "id": 2,
+   "codigo": "NT-2026-0002",
+   "mensaje": "El reporte PR-2026-0001 cambió a estado: En proceso.",
+   "estado": "Enviada",
+   "reporte_id": 1,
+   "creado_en": "2026-10-09 16:29:49"
+  },
+  {
+   "id": 3,
+   "codigo": "NT-2026-0003",
+   "mensaje": "Se registró evidencia de atención en el reporte PR-2026-0001.",
+   "estado": "Enviada",
+   "reporte_id": 1,
+   "creado_en": "2026-10-09 16:29:49"
+  },
+  {
+   "id": 4,
+   "codigo": "NT-2026-0004",
+   "mensaje": "Tu reporte PR-2026-0002 fue registrado y asignado a Obras Públicas. Estado: Reportado.",
+   "estado": "Enviada",
+   "reporte_id": 2,
+   "creado_en": "2026-10-09 16:35:56"
+  },
+  {
+   "id": 5,
+   "codigo": "NT-2026-0005",
+   "mensaje": "El operador verificó en sitio el reporte PR-2026-0001.",
+   "estado": "Enviada",
+   "reporte_id": 1,
+   "creado_en": "2026-10-09 16:36:34"
+  },
+  {
+   "id": 10,
+   "codigo": "NT-2026-0006",
+   "mensaje": "Tu reporte PR-2026-0003 fue registrado y asignado a Sub Gerencia de Limpieza Pública y Recolección. Estado: Reportado.",
+   "estado": "Enviada",
+   "reporte_id": 3,
+   "creado_en": "2026-10-27 18:31:21"
+  },
+  {
+   "id": 12,
+   "codigo": "NT-2026-0007",
+   "mensaje": "Tu reporte PR-2026-0004 fue registrado y asignado a Sub Gerencia de Obras Públicas y Mantenimiento. Estado: Reportado.",
+   "estado": "Enviada",
+   "reporte_id": 4,
+   "creado_en": "2026-10-27 18:57:31"
+  },
+  {
+   "id": 15,
+   "codigo": "NT-2026-0008",
+   "mensaje": "Tu reporte PR-2026-0005 fue registrado y asignado a Sub Gerencia de Obras Públicas y Mantenimiento. Estado: Reportado.",
+   "estado": "Enviada",
+   "reporte_id": 5,
+   "creado_en": "2026-10-27 19:05:52"
+  },
+  {
+   "id": 18,
+   "codigo": "NT-2026-0009",
+   "mensaje": "Tu reporte PR-2026-0006 fue registrado y asignado a Sub Gerencia de Obras Públicas y Mantenimiento. Estado: Reportado.",
+   "estado": "Enviada",
+   "reporte_id": 6,
+   "creado_en": "2026-10-29 21:06:05"
+  },
+  {
+   "id": 21,
+   "codigo": "NT-2026-0010",
+   "mensaje": "Tu reporte PR-2026-0007 fue registrado y asignado a Sub Gerencia de Obras Públicas y Mantenimiento. Estado: Reportado.",
+   "estado": "Enviada",
+   "reporte_id": 7,
+   "creado_en": "2026-10-29 21:15:39"
+  },
+  {
+   "id": 24,
+   "codigo": "NT-2026-0011",
+   "mensaje": "Tu reporte PR-2026-0008 fue registrado y asignado a Sub Gerencia de Obras Públicas y Mantenimiento. Estado: Reportado.",
+   "estado": "Enviada",
+   "reporte_id": 8,
+   "creado_en": "2026-10-29 21:20:55"
+  },
+  {
+   "id": 27,
+   "codigo": "NT-2026-0012",
+   "mensaje": "El operador verificó en sitio el reporte PR-2026-0008.",
+   "estado": "Enviada",
+   "reporte_id": 8,
+   "creado_en": "2026-10-30 17:47:29"
+  },
+  {
+   "id": 28,
+   "codigo": "NT-2026-0013",
+   "mensaje": "Tu reporte PR-2026-0009 fue registrado y asignado a Sub Gerencia de Obras Públicas y Mantenimiento. Estado: Reportado.",
+   "estado": "Enviada",
+   "reporte_id": 9,
+   "creado_en": "2026-10-30 17:57:59"
+  },
+  {
+   "id": 31,
+   "codigo": "NT-2026-0014",
+   "mensaje": "Tu reporte PR-2026-0010 fue registrado y asignado a Sub Gerencia de Obras Públicas y Mantenimiento. Estado: Reportado.",
+   "estado": "Enviada",
+   "reporte_id": 10,
+   "creado_en": "2026-10-30 18:20:21"
+  },
+  {
+   "id": 34,
+   "codigo": "NT-2026-0015",
+   "mensaje": "El operador verificó en sitio el reporte PR-2026-0010.",
+   "estado": "Enviada",
+   "reporte_id": 10,
+   "creado_en": "2026-10-30 18:21:22"
+  },
+  {
+   "id": 35,
+   "codigo": "NT-2026-0016",
+   "mensaje": "Se registró evidencia de atención en el reporte PR-2026-0010.",
+   "estado": "Enviada",
+   "reporte_id": 10,
+   "creado_en": "2026-10-30 18:22:06"
+  }
+ ],
+ "alertas": [
+  {
+   "id": 6,
+   "usuario_id": 1,
+   "reporte_id": null,
+   "mensaje": "Nueva cuenta ciudadana pendiente de verificación: Maria Quispe Mamani (DNI 45678901).",
+   "leida": 0,
+   "creado_en": "2026-10-09 16:35:39"
+  },
+  {
+   "id": 7,
+   "usuario_id": 1,
+   "reporte_id": 2,
+   "mensaje": "Nueva incidencia PR-2026-0002 (Bache) asignada a Obras Públicas.",
+   "leida": 1,
+   "creado_en": "2026-10-09 16:35:56"
+  },
+  {
+   "id": 8,
+   "usuario_id": 1,
+   "reporte_id": null,
+   "mensaje": "Solicitud de recuperación de cuenta: Maria Quispe Mamani (mariaq).",
+   "leida": 0,
+   "creado_en": "2026-10-09 16:35:57"
+  },
+  {
+   "id": 11,
+   "usuario_id": 1,
+   "reporte_id": 3,
+   "mensaje": "Nueva incidencia PR-2026-0003 (Basura) asignada a Sub Gerencia de Limpieza Pública y Recolección.",
+   "leida": 0,
+   "creado_en": "2026-10-27 18:31:21"
+  },
+  {
+   "id": 13,
+   "usuario_id": 1,
+   "reporte_id": 4,
+   "mensaje": "Nueva incidencia PR-2026-0004 (Bache) asignada a Sub Gerencia de Obras Públicas y Mantenimiento.",
+   "leida": 0,
+   "creado_en": "2026-10-27 18:57:31"
+  },
+  {
+   "id": 14,
+   "usuario_id": 5,
+   "reporte_id": 4,
+   "mensaje": "Nueva incidencia PR-2026-0004 (Bache) asignada a Sub Gerencia de Obras Públicas y Mantenimiento.",
+   "leida": 1,
+   "creado_en": "2026-10-27 18:57:31"
+  },
+  {
+   "id": 16,
+   "usuario_id": 1,
+   "reporte_id": 5,
+   "mensaje": "Nueva incidencia PR-2026-0005 (Bache) asignada a Sub Gerencia de Obras Públicas y Mantenimiento.",
+   "leida": 0,
+   "creado_en": "2026-10-27 19:05:52"
+  },
+  {
+   "id": 17,
+   "usuario_id": 5,
+   "reporte_id": 5,
+   "mensaje": "Nueva incidencia PR-2026-0005 (Bache) asignada a Sub Gerencia de Obras Públicas y Mantenimiento.",
+   "leida": 0,
+   "creado_en": "2026-10-27 19:05:52"
+  },
+  {
+   "id": 19,
+   "usuario_id": 1,
+   "reporte_id": 6,
+   "mensaje": "Nueva incidencia PR-2026-0006 (Bache) asignada a Sub Gerencia de Obras Públicas y Mantenimiento.",
+   "leida": 0,
+   "creado_en": "2026-10-29 21:06:05"
+  },
+  {
+   "id": 20,
+   "usuario_id": 5,
+   "reporte_id": 6,
+   "mensaje": "Nueva incidencia PR-2026-0006 (Bache) asignada a Sub Gerencia de Obras Públicas y Mantenimiento.",
+   "leida": 1,
+   "creado_en": "2026-10-29 21:06:05"
+  },
+  {
+   "id": 22,
+   "usuario_id": 1,
+   "reporte_id": 7,
+   "mensaje": "Nueva incidencia PR-2026-0007 (Bache) asignada a Sub Gerencia de Obras Públicas y Mantenimiento.",
+   "leida": 0,
+   "creado_en": "2026-10-29 21:15:39"
+  },
+  {
+   "id": 23,
+   "usuario_id": 5,
+   "reporte_id": 7,
+   "mensaje": "Nueva incidencia PR-2026-0007 (Bache) asignada a Sub Gerencia de Obras Públicas y Mantenimiento.",
+   "leida": 0,
+   "creado_en": "2026-10-29 21:15:39"
+  },
+  {
+   "id": 25,
+   "usuario_id": 1,
+   "reporte_id": 8,
+   "mensaje": "Nueva incidencia PR-2026-0008 (Bache) asignada a Sub Gerencia de Obras Públicas y Mantenimiento.",
+   "leida": 0,
+   "creado_en": "2026-10-29 21:20:55"
+  },
+  {
+   "id": 26,
+   "usuario_id": 5,
+   "reporte_id": 8,
+   "mensaje": "Nueva incidencia PR-2026-0008 (Bache) asignada a Sub Gerencia de Obras Públicas y Mantenimiento.",
+   "leida": 1,
+   "creado_en": "2026-10-29 21:20:55"
+  },
+  {
+   "id": 29,
+   "usuario_id": 1,
+   "reporte_id": 9,
+   "mensaje": "Nueva incidencia PR-2026-0009 (Bache) asignada a Sub Gerencia de Obras Públicas y Mantenimiento.",
+   "leida": 0,
+   "creado_en": "2026-10-30 17:57:59"
+  },
+  {
+   "id": 30,
+   "usuario_id": 5,
+   "reporte_id": 9,
+   "mensaje": "Nueva incidencia PR-2026-0009 (Bache) asignada a Sub Gerencia de Obras Públicas y Mantenimiento.",
+   "leida": 1,
+   "creado_en": "2026-10-30 17:57:59"
+  },
+  {
+   "id": 32,
+   "usuario_id": 1,
+   "reporte_id": 10,
+   "mensaje": "Nueva incidencia PR-2026-0010 (Bache) asignada a Sub Gerencia de Obras Públicas y Mantenimiento.",
+   "leida": 0,
+   "creado_en": "2026-10-30 18:20:21"
+  },
+  {
+   "id": 33,
+   "usuario_id": 5,
+   "reporte_id": 10,
+   "mensaje": "Nueva incidencia PR-2026-0010 (Bache) asignada a Sub Gerencia de Obras Públicas y Mantenimiento.",
+   "leida": 1,
+   "creado_en": "2026-10-30 18:20:21"
+  },
+  {
+   "id": 37,
+   "usuario_id": 1,
+   "reporte_id": null,
+   "mensaje": "Nueva cuenta ciudadana pendiente de verificación: ademir (DNI 75670692).",
+   "leida": 0,
+   "creado_en": "2026-11-06 17:42:42"
+  }
+ ],
+ "recuperaciones": [
+  {
+   "id": 9,
+   "codigo": "RC-2026-0001",
+   "usuario_id": 3,
+   "estado": "Usada",
+   "codigo_clave": "000842",
+   "creado_en": "2026-10-09 16:35:57",
+   "resuelto_en": "2026-10-09 16:36:33",
+   "correo_recuperacion": null,
+   "nombre_solicitante": null
+  },
+  {
+   "id": 38,
+   "codigo": "RC-2026-0002",
+   "usuario_id": 9,
+   "estado": "Pendiente",
+   "codigo_clave": null,
+   "creado_en": "2026-11-06 17:46:51",
+   "resuelto_en": null,
+   "correo_recuperacion": "ruelasn758@gmail.com",
+   "nombre_solicitante": "Nestor Ademir Ruelas Yana"
+  }
+ ],
+ "fotos_referencia": []
+}
