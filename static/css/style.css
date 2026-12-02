@@ -1441,3 +1441,14 @@ html.modo-noche body .texto-letras .letra:hover { color: #ffca43; }
 html.modo-noche body .topbar .nav-ghost { color: #e6eef3; border-color: rgba(255, 255, 255, .35); }
 html.modo-noche body.landing-noche .topbar .nav-ghost { color: #07344a; }
 html.modo-noche body td a:not(.btn) { color: #7fd3f2; }
+
+/* El boton de tema vive en la barra superior y en el menu lateral. */
+.tema-toggle {
+  position: static; bottom: auto; right: auto; z-index: auto;
+  padding: .45rem .85rem; font-size: .85rem; box-shadow: none; backdrop-filter: none;
+  background: rgba(255, 255, 255, .9); border: 1px solid #b9d6e5; color: #07344a;
+}
+.landing-noche .topbar .tema-toggle { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .45); color: #fff; }
+.side-ciudadano .tema-toggle { margin-top: .6rem; justify-content: center; width: 100%; }
+html.modo-noche body .tema-toggle { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .22); color: #ffd36b; box-shadow: none; }
+@media (max-width: 600px) { .tema-texto { display: inline; } .tema-toggle { padding: .45rem .85rem; } }

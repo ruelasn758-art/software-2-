@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20261202-noche') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20261202-noche2') }}">
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
 </head>
 {% set ep = request.endpoint %}
@@ -42,6 +42,7 @@
       {% endfor %}
       <a href="{{ url_for('perfil') }}" {% if ep == 'perfil' %}class="activo"{% endif %}>Mi cuenta</a>
       <a href="{{ url_for('salir') }}">Salir</a>
+      <button class="tema-toggle" type="button" aria-pressed="false" title="Cambiar entre modo día y modo noche"><span class="tema-icono" aria-hidden="true">🌙</span><span class="tema-texto">Modo noche</span></button>
     </nav>
   </aside>
   {% else %}
@@ -78,6 +79,7 @@
         <a href="{{ url_for('ingresar') }}" {% if request.endpoint == 'ingresar' %}class="activo"{% endif %}>Ingresar</a>
         <a class="nav-ghost{% if request.endpoint == 'registro' %} activo{% endif %}" href="{{ url_for('registro') }}">Crear cuenta</a>
       {% endif %}
+      <button class="tema-toggle" type="button" aria-pressed="false" title="Cambiar entre modo día y modo noche"><span class="tema-icono" aria-hidden="true">🌙</span><span class="tema-texto">Modo noche</span></button>
     </nav>
   </header>
   {% endif %}
@@ -107,26 +109,25 @@
     {% endif %}
   </div>
 
-  <button class="tema-toggle" type="button" aria-pressed="false" title="Cambiar entre modo día y modo noche">
-    <span class="tema-icono" aria-hidden="true">🌙</span><span class="tema-texto">Modo noche</span>
-  </button>
   <script>
     (() => {
       const raiz = document.documentElement;
-      const boton = document.querySelector(".tema-toggle");
+      const botones = document.querySelectorAll(".tema-toggle");
       const pintar = () => {
         const noche = raiz.classList.contains("modo-noche");
-        boton.setAttribute("aria-pressed", String(noche));
-        boton.querySelector(".tema-icono").textContent = noche ? "☀️" : "🌙";
-        boton.querySelector(".tema-texto").textContent = noche ? "Modo día" : "Modo noche";
+        botones.forEach((boton) => {
+          boton.setAttribute("aria-pressed", String(noche));
+          boton.querySelector(".tema-icono").textContent = noche ? "☀️" : "🌙";
+          boton.querySelector(".tema-texto").textContent = noche ? "Modo día" : "Modo noche";
+        });
       };
-      boton.addEventListener("click", () => {
+      botones.forEach((boton) => boton.addEventListener("click", () => {
         raiz.classList.add("tema-transicion");
         raiz.classList.toggle("modo-noche");
         try { localStorage.setItem("puno-tema", raiz.classList.contains("modo-noche") ? "noche" : "dia"); } catch (e) {}
         pintar();
         setTimeout(() => raiz.classList.remove("tema-transicion"), 500);
-      });
+      }));
       pintar();
     })();
   </script>
