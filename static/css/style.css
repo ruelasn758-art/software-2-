@@ -1335,3 +1335,109 @@ th, td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(-
   .perfil-galeria span { font-size: .7rem; padding: 1rem .5rem .45rem; }
 }
 .portada-subir .btn-foto { height: 2.2rem; box-sizing: border-box; margin: 0; }
+
+/* ============ Modo noche (se activa con el boton flotante) ============ */
+.tema-toggle {
+  position: fixed; right: 1.1rem; bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px)); z-index: 1200;
+  display: inline-flex; align-items: center; gap: .45rem; padding: .6rem 1rem; border-radius: 999px;
+  border: 1px solid #c4deeb; background: rgba(255, 255, 255, .94); color: #07344a; cursor: pointer;
+  font: 600 .88rem Outfit, sans-serif; box-shadow: 0 10px 26px rgba(7, 52, 74, .2);
+  backdrop-filter: blur(8px); transition: transform .2s, background .3s, color .3s;
+}
+.tema-toggle:hover { transform: translateY(-2px); }
+.tema-icono { font-size: 1.05rem; line-height: 1; }
+.foto-noche { display: none; }
+html.tema-transicion body, html.tema-transicion body * {
+  transition: background-color .35s ease, color .35s ease, border-color .35s ease !important;
+}
+@media (max-width: 600px) { .tema-texto { display: none; } .tema-toggle { padding: .7rem; } }
+
+html.modo-noche {
+  --ink: #e6eef3; --muted: #9fb4c1; --line: rgba(255, 255, 255, .12); --paper: #12212d;
+  color-scheme: dark;
+}
+html.modo-noche body { color: #e6eef3; background: #08131c; --muted: #9fb4c1; --line: rgba(255, 255, 255, .12); }
+html.modo-noche .tema-toggle { background: rgba(14, 29, 41, .94); color: #ffd36b; border-color: rgba(255, 255, 255, .16); box-shadow: 0 10px 26px rgba(0, 0, 0, .45); }
+
+/* Fondos con la foto de Puno de noche */
+html.modo-noche .dia-fondo img { display: none; }
+html.modo-noche .dia-fondo img.foto-noche { display: block; }
+html.modo-noche .dia-fondo::after { background: linear-gradient(100deg, rgba(6, 15, 23, .93), rgba(6, 15, 23, .8) 55%, rgba(6, 15, 23, .7)); }
+html.modo-noche .landing-foto { display: none; }
+html.modo-noche .landing-foto.foto-noche { display: block; }
+
+/* Barras y menu lateral */
+html.modo-noche body .topbar {
+  background: linear-gradient(110deg, #0d1c27, #10283a); color: #e6eef3;
+  border-bottom: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 4px 20px rgba(0, 0, 0, .35);
+}
+html.modo-noche body.landing-noche .topbar { background: linear-gradient(180deg, rgba(2, 8, 14, .7), rgba(2, 8, 14, 0)); border: 0; box-shadow: none; }
+html.modo-noche body .topbar nav a, html.modo-noche body .topbar .brand small { color: #dbe7ee; }
+html.modo-noche body .topbar nav a:hover, html.modo-noche body .topbar nav a.activo { color: #ffca43; }
+html.modo-noche body .topbar .nav-ghost { color: #07344a; }
+html.modo-noche body .side-ciudadano { background: linear-gradient(180deg, #0d1c27, #0a1620); color: #e6eef3; border-right: 1px solid rgba(255, 255, 255, .08); }
+html.modo-noche body .side-ciudadano a { color: #dbe7ee; }
+html.modo-noche body .side-ciudadano nav a:hover { background: rgba(255, 255, 255, .07); }
+html.modo-noche body .side-ciudadano nav a.activo { background: rgba(227, 178, 60, .16); color: #ffd36b; box-shadow: inset 3px 0 #e3b23c; }
+html.modo-noche body .side-cat.vias { background: rgba(154, 163, 178, .16); }
+html.modo-noche body .side-cat.basura { background: rgba(47, 208, 122, .14); }
+html.modo-noche body .side-cat.alumbrado { background: rgba(242, 182, 50, .16); }
+html.modo-noche body .side-cat.agua { background: rgba(61, 143, 230, .16); }
+html.modo-noche body .top-ciudadano, html.modo-noche body .top-ciudadano p { color: #dbe7ee; }
+
+/* Tarjetas y superficies */
+html.modo-noche body :is(.card, .stats article, .table-wrap, .map-panel, .filtros, .cat-card, .tile, .dato, .perfil-resumen div) {
+  background: linear-gradient(145deg, rgba(17, 33, 45, .96), rgba(12, 25, 35, .96));
+  border-color: rgba(255, 255, 255, .1); color: #e6eef3; box-shadow: 0 14px 32px rgba(0, 0, 0, .35);
+}
+html.modo-noche body :is(.cat-pick, .chip, .sugerencias, .ficha-punto, .dropzone, .alerta-item, .btn-ghost-claro) {
+  background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .14); color: #e6eef3;
+}
+html.modo-noche body .alerta-item.nueva { background: rgba(227, 178, 60, .1); border-left-color: #e3b23c; }
+html.modo-noche body :is(.alerta-item a, .hint a, .card p a, .map-head a, .perfil-mas a) { color: #ffca43; }
+html.modo-noche body .cat-pick.activo { background: rgba(227, 178, 60, .14); border-color: #e3b23c; }
+html.modo-noche body .chip.activo { background: #e3b23c; color: #07344a; }
+
+/* Titulos y textos */
+html.modo-noche body :is(.page-head, .page-head h1, .card h2, .bienvenida h1, .perfil-identidad h1, .perfil-titulo, .perfil-resumen strong, .dato strong, .stats span, .map-head h2, h1, h2, h3) { color: #f1f6f9; text-shadow: none; }
+html.modo-noche body :is(.page-head p, .bienvenida p, .lead, .perfil-identidad p, .hint, .meta, .dato small, .perfil-resumen span, .alerta-color p) { color: #a9bcc8; }
+html.modo-noche body :is(.kicker, .kicker-azul) { color: #ffca43; }
+html.modo-noche body label { color: #d5e2ea; }
+html.modo-noche body .alerta-color strong { color: #f1f6f9; }
+html.modo-noche body .dato-icono { background: rgba(255, 255, 255, .08); }
+html.modo-noche body .foot { color: #8aa0ad; }
+
+/* Formularios y tablas */
+html.modo-noche body :is(input, select, textarea) { background: #0c1a24; color: #e6eef3; border-color: rgba(255, 255, 255, .18); }
+html.modo-noche body :is(input, textarea)::placeholder { color: #7e95a3; }
+html.modo-noche body input[type=file]::file-selector-button { background: #1a3242; color: #e6eef3; border: 0; }
+html.modo-noche body .btn-ghost { color: #e6eef3; background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .3); }
+html.modo-noche body .table-wrap th { background: rgba(255, 255, 255, .06); color: #dbe7ee; }
+html.modo-noche body :is(th, td) { border-bottom-color: rgba(255, 255, 255, .1); }
+html.modo-noche body .flash-ok { background: rgba(31, 122, 77, .25); color: #b9f0d0; }
+html.modo-noche body .flash-error { background: rgba(163, 59, 36, .28); color: #ffd2c6; }
+html.modo-noche body .perfil-aviso { background: rgba(227, 178, 60, .12); border-color: rgba(227, 178, 60, .4); color: #ffe3a1; }
+html.modo-noche body .perfil-aviso.error { background: rgba(163, 59, 36, .25); border-color: rgba(255, 140, 110, .35); color: #ffd2c6; }
+html.modo-noche body .perfil-avatar { border-color: #0f1f2b; }
+html.modo-noche body .btn-foto { background: rgba(14, 29, 41, .9); color: #e6eef3; }
+html.modo-noche body .avatar-camara { background: #12212d; border-color: rgba(255, 255, 255, .2); }
+
+/* Mapas */
+html.modo-noche body .leaflet-tile-pane { filter: invert(1) hue-rotate(185deg) brightness(.92) contrast(.9) saturate(.7); }
+html.modo-noche body :is(.leaflet-control-zoom a, .leaflet-control-attribution) { background: rgba(10, 22, 32, .88); color: #dfe8ee; border-color: rgba(255, 255, 255, .15); }
+html.modo-noche body :is(.leaflet-popup-content-wrapper, .leaflet-popup-tip) { background: #0e1d29; color: #eef3f6; }
+html.modo-noche body .mapa { border-color: rgba(255, 255, 255, .14); box-shadow: none; }
+
+/* Portada publica */
+html.modo-noche body.landing-noche { background: #08131c; }
+html.modo-noche body.landing-noche .portada-info { color: #e6eef3; }
+html.modo-noche body.landing-noche .portada-info :is(h2, h3, strong) { color: #f1f6f9; }
+html.modo-noche body.landing-noche :is(.portada-descripcion, .pasos-grid p, .portada-nota, .portada-info .lcat small) { color: #a9bcc8; }
+html.modo-noche body.landing-noche .portada-info .lcat { background: linear-gradient(155deg, #12212d 45%, #0e1a24); border-color: rgba(255, 255, 255, .1); box-shadow: 0 12px 28px rgba(0, 0, 0, .35); }
+html.modo-noche body.landing-noche .portada-info .lcat svg { background: linear-gradient(135deg, #1a3242, #13293a); }
+html.modo-noche body.landing-noche .pasos-grid li { background: linear-gradient(145deg, #12212d, #0e1a24); border-color: rgba(255, 255, 255, .1); }
+html.modo-noche body.landing-noche .paso-numero { background: linear-gradient(140deg, #1f4c66, #16384d); color: #ffd36b; box-shadow: 0 0 0 5px rgba(255, 255, 255, .05); }
+html.modo-noche body .texto-letras .letra:hover { color: #ffca43; }
+html.modo-noche body .topbar .nav-ghost { color: #e6eef3; border-color: rgba(255, 255, 255, .35); }
+html.modo-noche body.landing-noche .topbar .nav-ghost { color: #07344a; }
+html.modo-noche body td a:not(.btn) { color: #7fd3f2; }

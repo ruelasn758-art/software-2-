@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    try { if (localStorage.getItem("puno-tema") === "noche") document.documentElement.classList.add("modo-noche"); } catch (e) {}
+  </script>
   <title>{% block title %}PUNO REPORTA{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20261202-perfil') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20261202-noche') }}">
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
 </head>
 {% set ep = request.endpoint %}
@@ -19,6 +22,7 @@
   {% if tema_dia %}
   <div class="dia-fondo" aria-hidden="true">
     <img src="{{ url_for('static', filename='img/puno-dia.png') }}" alt="">
+    <img class="foto-noche" src="{{ url_for('static', filename='img/puno-noche.png') }}" alt="" loading="lazy">
   </div>
   {% endif %}
   {% if es_ciudadano %}
@@ -103,6 +107,29 @@
     {% endif %}
   </div>
 
+  <button class="tema-toggle" type="button" aria-pressed="false" title="Cambiar entre modo día y modo noche">
+    <span class="tema-icono" aria-hidden="true">🌙</span><span class="tema-texto">Modo noche</span>
+  </button>
+  <script>
+    (() => {
+      const raiz = document.documentElement;
+      const boton = document.querySelector(".tema-toggle");
+      const pintar = () => {
+        const noche = raiz.classList.contains("modo-noche");
+        boton.setAttribute("aria-pressed", String(noche));
+        boton.querySelector(".tema-icono").textContent = noche ? "☀️" : "🌙";
+        boton.querySelector(".tema-texto").textContent = noche ? "Modo día" : "Modo noche";
+      };
+      boton.addEventListener("click", () => {
+        raiz.classList.add("tema-transicion");
+        raiz.classList.toggle("modo-noche");
+        try { localStorage.setItem("puno-tema", raiz.classList.contains("modo-noche") ? "noche" : "dia"); } catch (e) {}
+        pintar();
+        setTimeout(() => raiz.classList.remove("tema-transicion"), 500);
+      });
+      pintar();
+    })();
+  </script>
   <script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
   <script>
     window.PUNO = { lat: {{ puno_lat }}, lng: {{ puno_lng }} };

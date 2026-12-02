@@ -17,6 +17,9 @@
         <img class="landing-foto"
              src="{{ url_for('static', filename='img/puno-dia.png') }}"
              width="1537" height="1023" alt="">
+        <img class="landing-foto foto-noche"
+             src="{{ url_for('static', filename='img/puno-noche.png') }}"
+             width="1537" height="1023" alt="" loading="lazy">
 
         {% for carril, n, dur, delay in autos %}
           <img class="auto carril-{{ carril }}{% if n == 16 %} auto-grande{% endif %}"
