@@ -2,7 +2,7 @@
 {% block title %}Inicio · PUNO REPORTA{% endblock %}
 {% block content %}
 <section class="hero">
-  <p class="kicker">Ciudadano · Puno</p>
+  <p class="kicker">{% if es_operador and usuario.area_nombre %}{{ usuario.area_nombre }}{% else %}Ciudadano · Puno{% endif %}</p>
   <h1>Reporta lo que la ciudad necesita atender.</h1>
   <p class="lead">
     Baches, luminarias apagadas, basura y fugas. Marca el punto, adjunta una foto

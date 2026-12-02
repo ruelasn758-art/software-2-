@@ -11,12 +11,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20261203-noche3') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20261203-mapa') }}">
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
 </head>
 {% set ep = request.endpoint %}
 {% set acceso_dia = false %}
-{% set panel_dia = es_operador and ep in ['panel', 'atender', 'alertas'] %}
+{% set panel_dia = es_operador and ep in ['panel', 'atender', 'alertas', 'index'] %}
 {% set tema_dia = (not usuario and not landing) or es_ciudadano %}
 <body class="{% if es_ciudadano %}tema-ciudadano{% endif %}{% if landing %} landing-noche{% endif %}{% if tema_dia %} tema-dia{% endif %}{% if acceso_dia %} acceso-dia{% endif %}{% if panel_dia %} entidad-dia{% endif %}">
   {% if tema_dia %}

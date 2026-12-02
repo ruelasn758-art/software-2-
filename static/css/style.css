@@ -1516,3 +1516,28 @@ html.modo-noche body.entidad-dia .page-head p { color: #c9d9e3; }
 html.modo-noche body .alerta-item, html.modo-noche body .alerta-item.nueva { background: rgba(120, 170, 210, .09); }
 html.modo-noche body .alerta-item.nueva { border-left-color: #e3b23c; box-shadow: inset 0 0 0 1px rgba(227, 178, 60, .12); }
 html.modo-noche body .alerta-item:hover { background: rgba(120, 170, 210, .15); }
+
+/* Inicio de las entidades (Mapa): encabezado legible como el de las demas paginas. */
+.entidad-dia .hero {
+  max-width: none; margin-bottom: 1.4rem; padding: 2rem 2.2rem; border-radius: 18px; color: #fff;
+  border: 1px solid #74bad3;
+  background: linear-gradient(100deg, rgba(6, 55, 85, .94), rgba(14, 119, 160, .7) 65%, rgba(78, 180, 211, .35)), url('../img/puno-dia.png') center 48% / cover;
+  box-shadow: 0 12px 30px #216d9320, inset 4px 0 #66d2ed;
+}
+.entidad-dia .hero h1 { color: #fff; font-family: Outfit, sans-serif; font-size: clamp(1.7rem, 3vw, 2.5rem); margin: .5rem 0; text-shadow: 0 2px 14px rgba(0, 0, 0, .25); }
+.entidad-dia .hero .lead { color: #eff6fc; max-width: 46rem; }
+.entidad-dia .hero .kicker { color: #ffcf62; }
+.entidad-dia .hero .btn-ghost { color: #fff; background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .7); }
+.entidad-dia .hero .btn-ghost:hover { background: rgba(255, 255, 255, .22); }
+.entidad-dia .stats article { background: linear-gradient(145deg, #fff 35%, #effaff); border-color: #c5e3f0; color: #15374c; }
+html.modo-noche body.entidad-dia .hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  background: linear-gradient(100deg, rgba(18, 36, 54, .78), rgba(30, 70, 96, .45) 65%, rgba(60, 110, 140, .2));
+  border: 1px solid rgba(160, 200, 230, .22); box-shadow: 0 14px 34px rgba(4, 12, 20, .35), inset 4px 0 rgba(120, 200, 230, .5);
+}
+html.modo-noche body.entidad-dia .hero::before {
+  content: ""; position: absolute; inset: -12px; z-index: -1;
+  background: url('../img/puno-noche.png') center 48% / cover; filter: blur(5px) saturate(1.1) brightness(.85);
+}
+html.modo-noche body.entidad-dia .hero .lead { color: #c9d9e3; }
+html.modo-noche body.entidad-dia .hero .kicker { color: #ffd36b; }
