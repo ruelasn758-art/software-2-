@@ -1452,3 +1452,67 @@ html.modo-noche body td a:not(.btn) { color: #7fd3f2; }
 .side-ciudadano .tema-toggle { margin-top: .6rem; justify-content: center; width: 100%; }
 html.modo-noche body .tema-toggle { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .22); color: #ffd36b; box-shadow: none; }
 @media (max-width: 600px) { .tema-texto { display: inline; } .tema-toggle { padding: .45rem .85rem; } }
+
+/* ===== Modo noche difuminado: azul suave, vidrio esmerilado y foto desenfocada ===== */
+html.modo-noche body {
+  background:
+    radial-gradient(900px 520px at 85% -10%, rgba(76, 140, 190, .28), transparent 60%),
+    radial-gradient(800px 600px at -10% 80%, rgba(227, 178, 60, .08), transparent 60%),
+    linear-gradient(180deg, #142231 0%, #101c28 55%, #0e1923 100%);
+  background-attachment: fixed;
+}
+html.modo-noche .dia-fondo img.foto-noche { filter: blur(6px) saturate(1.1); transform: scale(1.06); }
+html.modo-noche .dia-fondo::after {
+  background: linear-gradient(100deg, rgba(16, 30, 44, .82), rgba(18, 36, 52, .66) 55%, rgba(20, 40, 58, .58));
+}
+
+/* Tarjetas tipo vidrio */
+html.modo-noche body :is(.card, .stats article, .table-wrap, .map-panel, .filtros, .cat-card, .tile, .dato, .perfil-resumen div) {
+  background: linear-gradient(150deg, rgba(36, 56, 74, .62), rgba(24, 40, 56, .55));
+  border: 1px solid rgba(160, 200, 230, .16);
+  box-shadow: 0 16px 36px rgba(4, 12, 20, .35), inset 0 1px 0 rgba(255, 255, 255, .05);
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+}
+html.modo-noche body :is(.cat-pick, .chip, .sugerencias, .ficha-punto, .dropzone, .alerta-item, .btn-ghost-claro) {
+  background: rgba(120, 170, 210, .08); border-color: rgba(160, 200, 230, .16);
+}
+html.modo-noche body .topbar {
+  background: linear-gradient(110deg, rgba(22, 38, 54, .88), rgba(28, 52, 72, .82));
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(160, 200, 230, .12);
+}
+html.modo-noche body .side-ciudadano {
+  background: linear-gradient(180deg, rgba(22, 38, 54, .9), rgba(18, 32, 46, .88));
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-right: 1px solid rgba(160, 200, 230, .12);
+}
+html.modo-noche body :is(input, select, textarea) { background: rgba(10, 22, 34, .55); border-color: rgba(160, 200, 230, .2); }
+
+/* Tablas de las entidades: sin filas blancas */
+html.modo-noche body .table-wrap th { background: rgba(120, 170, 210, .12); color: #e3eef5; }
+html.modo-noche body .table-wrap tbody tr,
+html.modo-noche body .table-wrap tbody tr:nth-child(even) { background: transparent; }
+html.modo-noche body .table-wrap tbody tr:nth-child(even) { background: rgba(120, 170, 210, .05); }
+html.modo-noche body .table-wrap tbody tr:hover { background: rgba(227, 178, 60, .1); }
+html.modo-noche body .table-wrap td { color: #e3eef5; }
+html.modo-noche body .table-wrap td small, html.modo-noche body .table-wrap td span:not(.pill) { color: #a9bfcd; }
+html.modo-noche body .table-wrap td:last-child a { background: linear-gradient(120deg, #1d6a8f, #2a8fb8); color: #fff; box-shadow: 0 6px 16px rgba(10, 40, 60, .35); }
+
+/* Encabezado de las entidades: foto nocturna difuminada */
+html.modo-noche body.entidad-dia .page-head {
+  position: relative; isolation: isolate; overflow: hidden;
+  background: linear-gradient(100deg, rgba(18, 36, 54, .78), rgba(30, 70, 96, .45) 65%, rgba(60, 110, 140, .2));
+  border: 1px solid rgba(160, 200, 230, .22);
+  box-shadow: 0 14px 34px rgba(4, 12, 20, .35), inset 4px 0 rgba(120, 200, 230, .5);
+}
+html.modo-noche body.entidad-dia .page-head::before {
+  content: ""; position: absolute; inset: -12px; z-index: -1;
+  background: url('../img/puno-noche.png') center 48% / cover;
+  filter: blur(5px) saturate(1.1) brightness(.85);
+}
+html.modo-noche body.entidad-dia .page-head .kicker { color: #ffd36b; }
+html.modo-noche body.entidad-dia .page-head p { color: #c9d9e3; }
+html.modo-noche body .alerta-item, html.modo-noche body .alerta-item.nueva { background: rgba(120, 170, 210, .09); }
+html.modo-noche body .alerta-item.nueva { border-left-color: #e3b23c; box-shadow: inset 0 0 0 1px rgba(227, 178, 60, .12); }
+html.modo-noche body .alerta-item:hover { background: rgba(120, 170, 210, .15); }
