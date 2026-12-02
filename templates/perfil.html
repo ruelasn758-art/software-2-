@@ -1,26 +1,109 @@
 {% extends "base.html" %}
 {% block title %}Mi cuenta · PUNO REPORTA{% endblock %}
+{% set partes = usuario.nombre.split() %}
+{% set iniciales = (partes[0][:1] ~ (partes[1][:1] if partes|length > 1 else ''))|upper %}
 {% block content %}
-<section class="page-head">
-  <p class="kicker">{{ usuario.rol }}</p>
-  <h1>{{ usuario.nombre }}</h1>
-  <p>Usuario {{ usuario.usuario }} · {{ usuario.codigo }}</p>
-</section>
-<div class="card narrow">
-  <p><span class="pill {{ usuario.estado|lower }}">{{ usuario.estado }}</span></p>
+<section class="perfil">
+  <div class="perfil-portada"
+       style="background-image: url('{{ url_for('perfil_imagen', tipo='portada', uid=usuario.id, v=version.portada) if version.portada else url_for('static', filename='img/puno-dia.png') }}')">
+    <form class="perfil-subir portada-subir" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_recuperacion" value="{{ csrf_recuperacion() }}">
+      <input type="hidden" name="tipo" value="portada">
+      <label class="btn-foto">
+        <input type="file" name="imagen" accept="image/png,image/jpeg,image/webp" onchange="this.form.submit()">
+        📷 {{ 'Cambiar portada' if version.portada else 'Agregar portada' }}
+      </label>
+      {% if version.portada %}<button class="btn-foto" name="accion" value="quitar">Quitar</button>{% endif %}
+    </form>
+  </div>
+
+  <div class="perfil-cabecera">
+    <div class="perfil-avatar">
+      {% if version.foto %}
+        <img src="{{ url_for('perfil_imagen', tipo='foto', uid=usuario.id, v=version.foto) }}" alt="Foto de perfil de {{ usuario.nombre }}">
+      {% else %}
+        <span aria-hidden="true">{{ iniciales }}</span>
+      {% endif %}
+      <form class="perfil-subir" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_recuperacion" value="{{ csrf_recuperacion() }}">
+        <input type="hidden" name="tipo" value="foto">
+        <label class="avatar-camara" title="Cambiar foto de perfil">
+          <input type="file" name="imagen" accept="image/png,image/jpeg,image/webp" onchange="this.form.submit()">
+          <span aria-hidden="true">📷</span><span class="sr">Cambiar foto de perfil</span>
+        </label>
+      </form>
+    </div>
+
+    <div class="perfil-identidad">
+      <h1>{{ usuario.nombre }}</h1>
+      <p>@{{ usuario.usuario }} · {{ usuario.rol|capitalize }}{% if usuario.area_nombre %} · {{ usuario.area_nombre }}{% endif %}</p>
+      <span class="pill {{ usuario.estado|lower }}">{{ usuario.estado }}</span>
+    </div>
+
+    <div class="perfil-acciones">
+      {% if es_ciudadano and usuario.estado == 'Verificado' %}
+        <a class="btn btn-gold" href="{{ url_for('reportar') }}">+ Nuevo reporte</a>
+      {% endif %}
+      {% if version.foto %}
+        <form method="post">
+          <input type="hidden" name="csrf_recuperacion" value="{{ csrf_recuperacion() }}">
+          <input type="hidden" name="tipo" value="foto">
+          <button class="btn btn-ghost-claro" name="accion" value="quitar">Quitar foto</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
   {% if usuario.estado == 'Pendiente' %}
-    <p>Tu DNI y domicilio están en revisión. Cuando el administrador los acepte, podrás reportar incidencias.</p>
-  {% elif usuario.estado == 'Rechazado' %}
-    <p>Verificación rechazada. Motivo: {{ usuario.motivo or 'No indicado' }}.</p>
-  {% elif usuario.estado == 'Suspendido' %}
-    <p>Cuenta suspendida. Motivo: {{ usuario.motivo or 'No indicado' }}.</p>
+    <p class="perfil-aviso">Tu DNI y domicilio están en revisión. Cuando el administrador los acepte, podrás reportar incidencias.</p>
+  {% elif usuario.estado in ('Rechazado', 'Suspendido') %}
+    <p class="perfil-aviso error">Cuenta {{ usuario.estado|lower }}. Motivo: {{ usuario.motivo or 'No indicado' }}.</p>
   {% endif %}
-  <ul class="meta">
-    <li><strong>DNI:</strong> {{ usuario.dni }}</li>
-    <li><strong>Celular:</strong> {{ usuario.telefono }}</li>
-    <li><strong>Dirección:</strong> {{ usuario.direccion }}</li>
-    {% if usuario.referencia %}<li><strong>Referencia:</strong> {{ usuario.referencia }}</li>{% endif %}
-    {% if usuario.area_nombre %}<li><strong>Área:</strong> {{ usuario.area_nombre }}</li>{% endif %}
-  </ul>
-</div>
+
+  {% if es_ciudadano %}
+  <div class="perfil-resumen">
+    <div><strong>{{ resumen.total }}</strong><span>Reportes</span></div>
+    <div class="r-reportado"><strong>{{ resumen.reportado }}</strong><span>Reportados</span></div>
+    <div class="r-proceso"><strong>{{ resumen.proceso }}</strong><span>En proceso</span></div>
+    <div class="r-solucionado"><strong>{{ resumen.solucionado }}</strong><span>Solucionados</span></div>
+  </div>
+  {% endif %}
+
+  <h2 class="perfil-titulo">Información personal</h2>
+  <div class="perfil-datos">
+    {% set datos = [
+      ('🪪', 'DNI', usuario.dni),
+      ('📱', 'Celular', usuario.telefono),
+      ('🏠', 'Dirección', usuario.direccion),
+      ('📍', 'Referencia', usuario.referencia),
+      ('🏢', 'Área asignada', usuario.area_nombre),
+      ('🔖', 'Código de usuario', usuario.codigo),
+      ('📅', 'Miembro desde', (usuario.creado_en or '')[:10]),
+      ('✅', 'Verificado el', (usuario.verificado_en or '')[:10]),
+    ] %}
+    {% for icono, etiqueta, valor in datos if valor %}
+      <div class="dato">
+        <span class="dato-icono" aria-hidden="true">{{ icono }}</span>
+        <div><small>{{ etiqueta }}</small><strong>{{ valor }}</strong></div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if es_ciudadano %}
+  <h2 class="perfil-titulo">Fotos de mis reportes</h2>
+  {% if reportes %}
+    <div class="perfil-galeria">
+      {% for r in reportes[:8] %}
+        <a href="{{ url_for('detalle', codigo=r.codigo) }}" title="{{ r.codigo }}">
+          <img src="{{ url_for('static', filename='uploads/fotos/' ~ r.foto) }}" alt="Foto del reporte {{ r.codigo }}" loading="lazy">
+          <span>{{ r.categoria_nombre }} · {{ r.codigo }}<em class="pill {{ r.estado|replace(' ', '-')|lower }}">{{ r.estado }}</em></span>
+        </a>
+      {% endfor %}
+    </div>
+    {% if reportes|length > 8 %}<p class="perfil-mas"><a href="{{ url_for('mis_reportes') }}">Ver los {{ reportes|length }} reportes →</a></p>{% endif %}
+  {% else %}
+    <p class="hint">Aún no tienes reportes. Cuando registres uno, su foto aparecerá aquí.</p>
+  {% endif %}
+  {% endif %}
+</section>
 {% endblock %}

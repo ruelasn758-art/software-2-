@@ -39,6 +39,7 @@ DB_PATH = BASE_DIR / "puno_reporta.db"
 UPLOAD_FOTOS = BASE_DIR / "static" / "uploads" / "fotos"
 UPLOAD_EVIDENCIAS = BASE_DIR / "static" / "uploads" / "evidencias"
 UPLOAD_DNI = BASE_DIR / "private" / "dni"
+UPLOAD_PERFILES = BASE_DIR / "private" / "perfiles"
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
 PUNO_LAT = -15.8402
@@ -948,10 +949,58 @@ def recuperar_clave():
     return render_template("recuperar_clave.html")
 
 
-@app.route("/perfil")
+def imagen_perfil(uid: int, tipo: str) -> Path | None:
+    """Foto de perfil o de portada guardada para un usuario, si existe."""
+    return next(iter(sorted(UPLOAD_PERFILES.glob(f"{uid}-{tipo}.*"))), None)
+
+
+@app.route("/perfil", methods=["GET", "POST"])
 @login_required()
 def perfil():
-    return render_template("perfil.html")
+    user = usuario_actual()
+    if request.method == "POST":
+        recuperacion_correo.verificar_csrf()
+        tipo = request.form.get("tipo")
+        if tipo not in ("foto", "portada"):
+            abort(400)
+        UPLOAD_PERFILES.mkdir(parents=True, exist_ok=True)
+        if request.form.get("accion") == "quitar":
+            for viejo in UPLOAD_PERFILES.glob(f"{user['id']}-{tipo}.*"):
+                viejo.unlink(missing_ok=True)
+            flash("Imagen quitada.", "ok")
+            return redirect(url_for("perfil"))
+        archivo = request.files.get("imagen")
+        if not archivo or not archivo.filename or not allowed_file(archivo.filename):
+            flash("Elige una imagen JPG, PNG o WEBP.", "error")
+            return redirect(url_for("perfil"))
+        ext = archivo.filename.rsplit(".", 1)[1].lower()
+        for viejo in UPLOAD_PERFILES.glob(f"{user['id']}-{tipo}.*"):
+            viejo.unlink(missing_ok=True)
+        archivo.save(UPLOAD_PERFILES / f"{user['id']}-{tipo}.{ext}")
+        flash("Foto de perfil actualizada." if tipo == "foto" else "Portada actualizada.", "ok")
+        return redirect(url_for("perfil"))
+
+    reportes = listar_reportes(usuario_id=user["id"]) if user["rol"] == "ciudadano" else []
+    resumen = {
+        "total": len(reportes),
+        "reportado": sum(r["estado"] == "Reportado" for r in reportes),
+        "proceso": sum(r["estado"] == "En proceso" for r in reportes),
+        "solucionado": sum(r["estado"] == "Solucionado" for r in reportes),
+    }
+    version = {t: int(p.stat().st_mtime) if (p := imagen_perfil(user["id"], t)) else None for t in ("foto", "portada")}
+    return render_template("perfil.html", reportes=reportes, resumen=resumen, version=version)
+
+
+@app.route("/perfil/imagen/<tipo>/<int:uid>")
+@login_required()
+def perfil_imagen(tipo: str, uid: int):
+    user = usuario_actual()
+    if tipo not in ("foto", "portada") or (uid != user["id"] and user["rol"] != "administrador"):
+        abort(404)
+    archivo = imagen_perfil(uid, tipo)
+    if not archivo:
+        abort(404)
+    return send_from_directory(UPLOAD_PERFILES, archivo.name, max_age=0)
 
 
 @app.route("/reportar", methods=["GET", "POST"])

@@ -1234,3 +1234,104 @@ th, td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(-
   padding-top: var(--portada-header, 80px);
   box-sizing: border-box;
 }
+
+/* Mi cuenta: perfil con portada, foto, datos en tarjetas y galeria. */
+.perfil { max-width: 1040px; margin: 0 auto 2rem; }
+.perfil-portada {
+  position: relative; height: clamp(170px, 26vw, 270px); border-radius: 22px;
+  background: #0c5270 center / cover no-repeat; box-shadow: 0 12px 30px rgba(7, 52, 74, .14);
+}
+.perfil-portada::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(180deg, rgba(4, 22, 38, 0) 55%, rgba(4, 22, 38, .45)); }
+.perfil-subir { margin: 0; }
+.perfil-subir input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.portada-subir { position: absolute; right: 1rem; bottom: 1rem; z-index: 1; display: flex; gap: .5rem; }
+.btn-foto {
+  display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; border: 0;
+  padding: .5rem .9rem; border-radius: 999px; font: 600 .85rem Outfit, sans-serif;
+  background: rgba(255, 255, 255, .92); color: var(--lake); box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+}
+.btn-foto:hover { background: #fff; }
+.perfil-cabecera {
+  display: flex; align-items: flex-end; gap: 1.2rem; flex-wrap: wrap;
+  padding: 0 1.5rem; margin-top: -64px; position: relative; z-index: 2;
+}
+.perfil-avatar {
+  position: relative; width: 148px; height: 148px; flex: none; border-radius: 50%;
+  border: 5px solid #fff; background: linear-gradient(135deg, #0c5270, #1aa0c8);
+  box-shadow: 0 10px 26px rgba(7, 52, 74, .22); display: grid; place-items: center;
+}
+.perfil-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.perfil-avatar > span { color: #fff; font: 700 3rem Outfit, sans-serif; letter-spacing: .02em; }
+.avatar-camara {
+  position: absolute; right: 2px; bottom: 6px; width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer; background: #fff; border: 2px solid #dce8ee;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .15); font-size: 1.05rem; transition: transform .2s;
+}
+.avatar-camara:hover { transform: scale(1.08); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.perfil-identidad { flex: 1; min-width: 220px; padding-bottom: .4rem; }
+.perfil-identidad h1 { margin: 0 0 .15rem; font: 700 clamp(1.6rem, 3vw, 2.3rem) Outfit, sans-serif; color: var(--lake); }
+.perfil-identidad p { margin: 0 0 .5rem; color: var(--muted); }
+.perfil-acciones { display: flex; gap: .6rem; padding-bottom: .6rem; flex-wrap: wrap; }
+.perfil-acciones form { margin: 0; }
+.btn-ghost-claro { background: #fff; color: var(--lake); border: 1px solid #cfe0ea; }
+.perfil-aviso { margin: 1.2rem 0 0; padding: .9rem 1.1rem; border-radius: 14px; background: #fff7e0; border: 1px solid #f0d58c; color: #6b4e00; }
+.perfil-aviso.error { background: #fdecea; border-color: #f2b8b1; color: #8a2318; }
+.perfil-resumen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; margin-top: 1.5rem; }
+.perfil-resumen div {
+  background: #fff; border: 1px solid #dce8ee; border-radius: 16px; padding: 1rem 1.1rem;
+  box-shadow: 0 6px 18px rgba(7, 52, 74, .05); border-top: 4px solid #1aa0c8;
+}
+.perfil-resumen strong { display: block; font: 700 1.9rem Outfit, sans-serif; color: var(--lake); }
+.perfil-resumen span { color: var(--muted); font-size: .9rem; }
+.perfil-resumen .r-reportado { border-top-color: #c45c26; }
+.perfil-resumen .r-proceso { border-top-color: #e3b23c; }
+.perfil-resumen .r-solucionado { border-top-color: #1f7a4d; }
+.perfil-titulo { margin: 2rem 0 .8rem; font: 700 1.25rem Outfit, sans-serif; color: var(--lake); }
+.perfil-datos { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .8rem; }
+.dato {
+  display: flex; align-items: center; gap: .85rem; padding: 1rem; background: #fff;
+  border: 1px solid #dce8ee; border-radius: 16px; box-shadow: 0 6px 18px rgba(7, 52, 74, .05);
+  transition: transform .2s, box-shadow .2s;
+}
+.dato:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(7, 52, 74, .1); }
+.dato-icono { width: 44px; height: 44px; flex: none; border-radius: 12px; display: grid; place-items: center; background: #e7f0f8; font-size: 1.3rem; }
+.dato small { display: block; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
+.dato strong { display: block; color: var(--ink); overflow-wrap: anywhere; }
+.perfil-galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: .8rem; }
+.perfil-galeria a {
+  position: relative; display: block; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden;
+  background: #dce8ee; box-shadow: 0 6px 18px rgba(7, 52, 74, .08);
+}
+.perfil-galeria img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
+.perfil-galeria a:hover img { transform: scale(1.06); }
+.perfil-galeria span {
+  position: absolute; inset: auto 0 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem;
+  padding: 1.4rem .7rem .55rem; color: #fff; font-size: .8rem; font-weight: 600;
+  background: linear-gradient(180deg, transparent, rgba(4, 22, 38, .82));
+}
+.perfil-galeria .pill { font-size: .7rem; }
+.perfil-mas { margin-top: .8rem; }
+@media (max-width: 700px) {
+  .perfil-cabecera { justify-content: center; text-align: center; padding: 0 .5rem; margin-top: -58px; }
+  .perfil-avatar { width: 116px; height: 116px; }
+  .perfil-acciones { justify-content: center; width: 100%; }
+  .perfil-resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Ajustes: solo la foto se superpone a la portada; el nombre queda debajo. */
+.perfil-cabecera { margin-top: 0; align-items: flex-start; }
+.perfil-avatar { margin-top: -74px; }
+.perfil-identidad { padding-top: .9rem; }
+.perfil-acciones { padding-top: 1rem; }
+.portada-subir .btn-foto { padding: .5rem .9rem; font-size: .85rem; line-height: 1.2; min-height: 0; }
+@media (max-width: 700px) {
+  .perfil-cabecera { margin-top: 0; }
+  .perfil-avatar { margin-top: -60px; }
+  .perfil-identidad { padding-top: .3rem; }
+  .perfil-acciones { padding-top: .2rem; }
+  .portada-subir { top: .7rem; bottom: auto; right: .7rem; }
+  .perfil-galeria { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+  .perfil-galeria span { font-size: .7rem; padding: 1rem .5rem .45rem; }
+}
+.portada-subir .btn-foto { height: 2.2rem; box-sizing: border-box; margin: 0; }
