@@ -9,6 +9,7 @@ import json
 import re
 import secrets
 import sqlite3
+import almacen
 import database_backend
 from datetime import datetime
 from functools import wraps
@@ -46,6 +47,10 @@ PUNO_LAT = -15.8402
 PUNO_LNG = -70.0219
 
 def clave_sesion_local():
+    # En hostings con disco temporal, una clave fija evita cerrar sesiones al reiniciar.
+    import os
+    if os.environ.get("PUNO_SECRET_KEY", "").strip():
+        return os.environ["PUNO_SECRET_KEY"].strip()
     archivo = BASE_DIR / "private" / "security" / "session-key.txt"
     archivo.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -373,6 +378,7 @@ def guardar_archivo(file_storage, carpeta: Path) -> str:
     ext = original.rsplit(".", 1)[1].lower() if "." in original else "jpg"
     nombre = f"{datetime.now().strftime('%Y%m%d%H%M%S')}_{uuid4().hex[:8]}.{ext}"
     file_storage.save(carpeta / nombre)
+    almacen.guardar(carpeta / nombre)
     return nombre
 
 
@@ -967,6 +973,7 @@ def perfil():
         if request.form.get("accion") == "quitar":
             for viejo in UPLOAD_PERFILES.glob(f"{user['id']}-{tipo}.*"):
                 viejo.unlink(missing_ok=True)
+                almacen.borrar(viejo)
             flash("Imagen quitada.", "ok")
             return redirect(url_for("perfil"))
         archivo = request.files.get("imagen")
@@ -976,7 +983,9 @@ def perfil():
         ext = archivo.filename.rsplit(".", 1)[1].lower()
         for viejo in UPLOAD_PERFILES.glob(f"{user['id']}-{tipo}.*"):
             viejo.unlink(missing_ok=True)
+            almacen.borrar(viejo)
         archivo.save(UPLOAD_PERFILES / f"{user['id']}-{tipo}.{ext}")
+        almacen.guardar(UPLOAD_PERFILES / f"{user['id']}-{tipo}.{ext}")
         flash("Foto de perfil actualizada." if tipo == "foto" else "Portada actualizada.", "ok")
         return redirect(url_for("perfil"))
 

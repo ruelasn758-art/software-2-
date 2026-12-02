@@ -10,6 +10,10 @@ CONFIG = BASE / 'private' / 'postgres' / 'conexion.json'
 def configuracion():
     if os.environ.get('PUNO_DB_BACKEND') == 'sqlite':
         return None
+    # En Render: cadena de conexion de Neon u otro PostgreSQL con PostGIS.
+    url = os.environ.get('DATABASE_URL', '').strip()
+    if url:
+        return {'conninfo': url}
     archivo = Path(os.environ.get('PUNO_PG_CONFIG', str(CONFIG)))
     if archivo.exists():
         return json.loads(archivo.read_text(encoding='utf-8-sig'))

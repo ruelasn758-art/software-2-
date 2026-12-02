@@ -1,9 +1,13 @@
-"""Arranque de Puno Reporta en Render (hosting gratuito y provisional).
+"""Arranque de Puno Reporta en Render.
 
-Render borra los archivos locales cada vez que la aplicacion se reinicia o se
-duerme. Por eso, al arrancar con una base vacia, se cargan los usuarios y el
-historial guardados en semilla/ (generados con database/exportar_semilla.py):
-las cuentas conservan sus contrasenas originales.
+Con la variable DATABASE_URL (PostgreSQL de Neon), los datos y las fotos se
+guardan de forma permanente: la primera vez se crea el esquema y se carga la
+semilla; en cada arranque se restauran en disco las fotos guardadas en la base.
+
+Sin DATABASE_URL, Render borra los archivos locales cada vez que la aplicacion
+se reinicia o se duerme. Por eso, al arrancar con una base vacia, se cargan los
+usuarios y el historial guardados en semilla/ (generados con
+database/exportar_semilla.py): las cuentas conservan sus contrasenas originales.
 
 Si no existe semilla/datos.json, se crea una base nueva y las claves de
 "admin" y "operador" se toman de las variables de entorno CLAVE_ADMIN y
@@ -59,6 +63,15 @@ def cargar_semilla(db) -> bool:
                 shutil.copy2(foto, carpeta / foto.name)
     return True
 
+
+import almacen
+
+if almacen.activo():
+    # Base permanente (Neon): se prepara solo la primera vez y luego se
+    # recuperan en disco las fotos guardadas en la base.
+    if almacen.preparar_base(sistema, cargar_semilla):
+        print("Base PostgreSQL preparada con la semilla.", flush=True)
+    print(f"Fotos restauradas desde la base: {almacen.restaurar_archivos()}", flush=True)
 
 sistema.init_db()
 sistema._db_ready = True
