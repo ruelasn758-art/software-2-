@@ -409,6 +409,139 @@
    "operador_id": 5,
    "referencia": "fasgfhgf",
    "direccion_mapa": "Escuela Profesional de Ingeniería de Sistemas, Avenida Sesquicentenario, Vallecito, Alto Puno, Puno, 21000, Perú"
+  },
+  {
+   "id": 11,
+   "codigo": "PR-2026-0011",
+   "foto": "20261104081500_1bf12b3e.jpeg",
+   "lat": -15.8399,
+   "lng": -70.0262,
+   "descripcion": "Acumulación de basura en la esquina del Jr. Puno con Jr. Arequipa; lleva tres días sin recojo.",
+   "estado": "Solucionado",
+   "ciudadano_nombre": "Maria Quispe Mamani",
+   "ciudadano_contacto": "951234567",
+   "categoria_id": 2,
+   "area_id": 2,
+   "creado_en": "2026-11-04 08:15:00",
+   "usuario_id": 3,
+   "verificado_sitio": 1,
+   "operador_id": 6,
+   "referencia": "Esquina Jr. Puno con Jr. Arequipa",
+   "direccion_mapa": "Esquina Jr. Puno con Jr. Arequipa, Puno, Perú"
+  },
+  {
+   "id": 12,
+   "codigo": "PR-2026-0012",
+   "foto": "20261110193000_174b160d.jpeg",
+   "lat": -15.8396,
+   "lng": -70.0247,
+   "descripcion": "Poste de alumbrado apagado en el parque Pino; de noche la zona queda totalmente oscura.",
+   "estado": "En proceso",
+   "ciudadano_nombre": "Maria Quispe Mamani",
+   "ciudadano_contacto": "951234567",
+   "categoria_id": 3,
+   "area_id": 3,
+   "creado_en": "2026-11-10 19:30:00",
+   "usuario_id": 3,
+   "verificado_sitio": 1,
+   "operador_id": 7,
+   "referencia": "Parque Pino, lado del Jr. Lima",
+   "direccion_mapa": "Parque Pino, lado del Jr. Lima, Puno, Perú"
+  },
+  {
+   "id": 13,
+   "codigo": "PR-2026-0013",
+   "foto": "20261114075000_b7df4a34.jpeg",
+   "lat": -15.8445,
+   "lng": -70.0198,
+   "descripcion": "Fuga de agua en la tubería frente al colegio de la Av. El Sol; el agua corre por la pista.",
+   "estado": "Solucionado",
+   "ciudadano_nombre": "Maria Quispe Mamani",
+   "ciudadano_contacto": "951234567",
+   "categoria_id": 4,
+   "area_id": 4,
+   "creado_en": "2026-11-14 07:50:00",
+   "usuario_id": 3,
+   "verificado_sitio": 1,
+   "operador_id": 8,
+   "referencia": "Av. El Sol, frente al colegio",
+   "direccion_mapa": "Av. El Sol, frente al colegio, Puno, Perú"
+  },
+  {
+   "id": 14,
+   "codigo": "PR-2026-0014",
+   "foto": "20261120120500_df2042ed.jpeg",
+   "lat": -15.8352,
+   "lng": -70.0178,
+   "descripcion": "Bache profundo en la Av. Floral cerca del mercado Bellavista; los mototaxis lo esquivan invadiendo el carril.",
+   "estado": "Solucionado",
+   "ciudadano_nombre": "Maria Quispe Mamani",
+   "ciudadano_contacto": "951234567",
+   "categoria_id": 1,
+   "area_id": 1,
+   "creado_en": "2026-11-20 12:05:00",
+   "usuario_id": 3,
+   "verificado_sitio": 1,
+   "operador_id": 5,
+   "referencia": "Av. Floral, cerca del mercado Bellavista",
+   "direccion_mapa": "Av. Floral, cerca del mercado Bellavista, Puno, Perú"
+  },
+  {
+   "id": 15,
+   "codigo": "PR-2026-0015",
+   "foto": "20261127172000_c16aa23f.jpeg",
+   "lat": -15.824,
+   "lng": -70.0168,
+   "descripcion": "Desmonte y bolsas de basura abandonadas junto al parque del Barrio Magisterial.",
+   "estado": "Reportado",
+   "ciudadano_nombre": "Maria Quispe Mamani",
+   "ciudadano_contacto": "951234567",
+   "categoria_id": 2,
+   "area_id": 2,
+   "creado_en": "2026-11-27 17:20:00",
+   "usuario_id": 3,
+   "verificado_sitio": 0,
+   "operador_id": null,
+   "referencia": "Barrio Magisterial, junto al parque",
+   "direccion_mapa": "Barrio Magisterial, junto al parque, Puno, Perú"
+  },
+  {
+   "id": 16,
+   "codigo": "PR-2026-0016",
+   "foto": "20261108090000_f97076aa.jpeg",
+   "lat": -15.8418,
+   "lng": -70.0281,
+   "descripcion": "Contenedor desbordado en el Jr. Deustua, cuadra 10; los perros esparcen la basura en la vereda.",
+   "estado": "En proceso",
+   "ciudadano_nombre": "ademir",
+   "ciudadano_contacto": "933114933",
+   "categoria_id": 2,
+   "area_id": 2,
+   "creado_en": "2026-11-08 09:00:00",
+   "usuario_id": 9,
+   "verificado_sitio": 1,
+   "operador_id": 6,
+   "referencia": "Jr. Deustua cuadra 10",
+   "direccion_mapa": "Jr. Deustua cuadra 10, Puno, Perú"
+  },
+  {
+   "id": 17,
+   "codigo": "PR-2026-0017",
+   "foto": "20261118204000_0d96dc03.jpeg",
+   "lat": -15.8421,
+   "lng": -70.0276,
+   "descripcion": "Luminaria que parpadea toda la noche en el Jr. Deustua; se apaga y se prende sin parar.",
+   "estado": "Reportado",
+   "ciudadano_nombre": "ademir",
+   "ciudadano_contacto": "933114933",
+   "categoria_id": 3,
+   "area_id": 3,
+   "creado_en": "2026-11-18 20:40:00",
+   "usuario_id": 9,
+   "verificado_sitio": 0,
+   "operador_id": null,
+   "referencia": "Jr. Deustua, frente a la tienda de la esquina",
+   "direccion_mapa": "Jr. Deustua, frente a la tienda de la esquina, Puno, Perú"
   }
  ],
  "evidencias": [
@@ -425,6 +558,27 @@
    "fotografia": "20261030182206_f04db19e.jpeg",
    "fecha": "30/10/2026",
    "reporte_id": 10
+  },
+  {
+   "id": 14,
+   "codigo": "EV-2026-0003",
+   "fotografia": "20261105102000_f4bb7028.jpeg",
+   "fecha": "05/11/2026",
+   "reporte_id": 11
+  },
+  {
+   "id": 17,
+   "codigo": "EV-2026-0004",
+   "fotografia": "20261116091000_bd32e04a.jpeg",
+   "fecha": "16/11/2026",
+   "reporte_id": 13
+  },
+  {
+   "id": 19,
+   "codigo": "EV-2026-0005",
+   "fotografia": "20261124160000_055ab6b1.jpeg",
+   "fecha": "24/11/2026",
+   "reporte_id": 14
   }
  ],
  "notificaciones": [
@@ -555,6 +709,150 @@
    "estado": "Enviada",
    "reporte_id": 10,
    "creado_en": "2026-10-30 18:22:06"
+  },
+  {
+   "id": 39,
+   "codigo": "NT-2026-0017",
+   "mensaje": "Tu reporte PR-2026-0011 fue registrado y asignado a Sub Gerencia de Limpieza Pública y Recolección. Estado: Reportado.",
+   "estado": "Enviada",
+   "reporte_id": 11,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 41,
+   "codigo": "NT-2026-0018",
+   "mensaje": "El operador verificó en sitio el reporte PR-2026-0011.",
+   "estado": "Enviada",
+   "reporte_id": 11,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 42,
+   "codigo": "NT-2026-0019",
+   "mensaje": "Se registró evidencia de atención en el reporte PR-2026-0011.",
+   "estado": "Enviada",
+   "reporte_id": 11,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 43,
+   "codigo": "NT-2026-0020",
+   "mensaje": "El reporte PR-2026-0011 cambió a estado: Solucionado.",
+   "estado": "Enviada",
+   "reporte_id": 11,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 44,
+   "codigo": "NT-2026-0021",
+   "mensaje": "Tu reporte PR-2026-0012 fue registrado y asignado a Área de Alumbrado Público. Estado: Reportado.",
+   "estado": "Enviada",
+   "reporte_id": 12,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 47,
+   "codigo": "NT-2026-0022",
+   "mensaje": "El operador verificó en sitio el reporte PR-2026-0012.",
+   "estado": "Enviada",
+   "reporte_id": 12,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 48,
+   "codigo": "NT-2026-0023",
+   "mensaje": "Tu reporte PR-2026-0013 fue registrado y asignado a Área de Operaciones de Agua y Alcantarillado. Estado: Reportado.",
+   "estado": "Enviada",
+   "reporte_id": 13,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 50,
+   "codigo": "NT-2026-0024",
+   "mensaje": "El operador verificó en sitio el reporte PR-2026-0013.",
+   "estado": "Enviada",
+   "reporte_id": 13,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 51,
+   "codigo": "NT-2026-0025",
+   "mensaje": "Se registró evidencia de atención en el reporte PR-2026-0013.",
+   "estado": "Enviada",
+   "reporte_id": 13,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 52,
+   "codigo": "NT-2026-0026",
+   "mensaje": "El reporte PR-2026-0013 cambió a estado: Solucionado.",
+   "estado": "Enviada",
+   "reporte_id": 13,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 53,
+   "codigo": "NT-2026-0027",
+   "mensaje": "Tu reporte PR-2026-0014 fue registrado y asignado a Sub Gerencia de Obras Públicas y Mantenimiento. Estado: Reportado.",
+   "estado": "Enviada",
+   "reporte_id": 14,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 55,
+   "codigo": "NT-2026-0028",
+   "mensaje": "El operador verificó en sitio el reporte PR-2026-0014.",
+   "estado": "Enviada",
+   "reporte_id": 14,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 56,
+   "codigo": "NT-2026-0029",
+   "mensaje": "Se registró evidencia de atención en el reporte PR-2026-0014.",
+   "estado": "Enviada",
+   "reporte_id": 14,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 57,
+   "codigo": "NT-2026-0030",
+   "mensaje": "El reporte PR-2026-0014 cambió a estado: Solucionado.",
+   "estado": "Enviada",
+   "reporte_id": 14,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 58,
+   "codigo": "NT-2026-0031",
+   "mensaje": "Tu reporte PR-2026-0015 fue registrado y asignado a Sub Gerencia de Limpieza Pública y Recolección. Estado: Reportado.",
+   "estado": "Enviada",
+   "reporte_id": 15,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 60,
+   "codigo": "NT-2026-0032",
+   "mensaje": "Tu reporte PR-2026-0016 fue registrado y asignado a Sub Gerencia de Limpieza Pública y Recolección. Estado: Reportado.",
+   "estado": "Enviada",
+   "reporte_id": 16,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 62,
+   "codigo": "NT-2026-0033",
+   "mensaje": "El operador verificó en sitio el reporte PR-2026-0016.",
+   "estado": "Enviada",
+   "reporte_id": 16,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 63,
+   "codigo": "NT-2026-0034",
+   "mensaje": "Tu reporte PR-2026-0017 fue registrado y asignado a Área de Alumbrado Público. Estado: Reportado.",
+   "estado": "Enviada",
+   "reporte_id": 17,
+   "creado_en": "2026-12-02 15:25:02"
   }
  ],
  "alertas": [
@@ -709,6 +1007,78 @@
    "mensaje": "Nueva cuenta ciudadana pendiente de verificación: ademir (DNI 75670692).",
    "leida": 0,
    "creado_en": "2026-11-06 17:42:42"
+  },
+  {
+   "id": 40,
+   "usuario_id": 6,
+   "reporte_id": 11,
+   "mensaje": "Nueva incidencia PR-2026-0011 (Basura) asignada a Sub Gerencia de Limpieza Pública y Recolección.",
+   "leida": 0,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 45,
+   "usuario_id": 2,
+   "reporte_id": 12,
+   "mensaje": "Nueva incidencia PR-2026-0012 (Luminaria) asignada a Área de Alumbrado Público.",
+   "leida": 0,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 46,
+   "usuario_id": 7,
+   "reporte_id": 12,
+   "mensaje": "Nueva incidencia PR-2026-0012 (Luminaria) asignada a Área de Alumbrado Público.",
+   "leida": 0,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 49,
+   "usuario_id": 8,
+   "reporte_id": 13,
+   "mensaje": "Nueva incidencia PR-2026-0013 (Fuga) asignada a Área de Operaciones de Agua y Alcantarillado.",
+   "leida": 0,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 54,
+   "usuario_id": 5,
+   "reporte_id": 14,
+   "mensaje": "Nueva incidencia PR-2026-0014 (Bache) asignada a Sub Gerencia de Obras Públicas y Mantenimiento.",
+   "leida": 0,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 59,
+   "usuario_id": 6,
+   "reporte_id": 15,
+   "mensaje": "Nueva incidencia PR-2026-0015 (Basura) asignada a Sub Gerencia de Limpieza Pública y Recolección.",
+   "leida": 0,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 61,
+   "usuario_id": 6,
+   "reporte_id": 16,
+   "mensaje": "Nueva incidencia PR-2026-0016 (Basura) asignada a Sub Gerencia de Limpieza Pública y Recolección.",
+   "leida": 0,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 64,
+   "usuario_id": 2,
+   "reporte_id": 17,
+   "mensaje": "Nueva incidencia PR-2026-0017 (Luminaria) asignada a Área de Alumbrado Público.",
+   "leida": 0,
+   "creado_en": "2026-12-02 15:25:02"
+  },
+  {
+   "id": 65,
+   "usuario_id": 7,
+   "reporte_id": 17,
+   "mensaje": "Nueva incidencia PR-2026-0017 (Luminaria) asignada a Área de Alumbrado Público.",
+   "leida": 0,
+   "creado_en": "2026-12-02 15:25:02"
   }
  ],
  "recuperaciones": [
