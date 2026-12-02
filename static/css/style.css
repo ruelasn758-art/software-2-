@@ -1214,3 +1214,23 @@ th, td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(-
 @media (prefers-reduced-motion: reduce) {
   .texto-letras .letra { opacity: 1; transform: none; transition: none; }
 }
+
+/* Portada: la barra superior flota transparente sobre la imagen animada. */
+.landing-noche .topbar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 5;
+  background: linear-gradient(180deg, rgba(4, 22, 38, .55), rgba(4, 22, 38, 0));
+  border-bottom: 0;
+  box-shadow: none;
+  color: #fff;
+}
+.landing-noche .topbar .brand small { color: rgba(255, 255, 255, .82); }
+.landing-noche .topbar nav a { color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
+.landing-noche .topbar nav a:hover { color: #ffca43; }
+.landing-noche .topbar .nav-ghost { color: var(--lake); text-shadow: none; }
+.landing-noche .landing {
+  min-height: 100svh;
+  padding-top: var(--portada-header, 80px);
+  box-sizing: border-box;
+}
