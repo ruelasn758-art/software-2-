@@ -1194,3 +1194,23 @@ th, td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(-
 .tema-dia .tile { background: linear-gradient(145deg,#fff,#e6f4fd); color: #15374c; border-color: #c5e0ee; }
 .tema-dia .mapa { border-color: #b6d7e7; }
 @media(max-width:800px) { .tema-dia .side-ciudadano { height: auto; } }
+
+/* Portada: letras que suben al aparecer y reaccionan al pasar el mouse. */
+.texto-letras .palabra { display: inline-block; white-space: nowrap; }
+.texto-letras .letra {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.9em) rotate(4deg);
+  transition:
+    opacity .45s ease var(--d, 0ms),
+    transform .6s cubic-bezier(.2, .8, .2, 1.15) var(--d, 0ms),
+    translate .22s ease 0s,
+    color .22s ease 0s;
+}
+.texto-letras.visible .letra { opacity: 1; transform: none; }
+.texto-letras:not(.visible) .letra { transition-delay: 0s, 0s, 0s, 0s; }
+.texto-letras .letra:hover { translate: 0 -0.22em; color: #e3a316; }
+.landing-noche .landing-copy .texto-letras .letra:hover { color: #ffca43; }
+@media (prefers-reduced-motion: reduce) {
+  .texto-letras .letra { opacity: 1; transform: none; transition: none; }
+}

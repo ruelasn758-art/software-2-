@@ -152,5 +152,53 @@
   window.addEventListener("resize", ajustar);
   new ResizeObserver(ajustar).observe(header);
 })();
+
+(() => {
+  // Divide cada texto en letras: suben al entrar en pantalla y se ocultan al salir.
+  const selector = [
+    ".landing-copy .kicker", ".landing-copy h1", ".landing-copy .lead",
+    ".portada-info > .kicker", ".portada-info h2", ".portada-descripcion",
+    ".lcat strong", ".lcat small", ".pasos-grid h3", ".pasos-grid p", ".portada-nota"
+  ].join(",");
+  const textos = document.querySelectorAll(selector);
+  if (!textos.length || !("IntersectionObserver" in window)) return;
+
+  const dividir = (el) => {
+    el.setAttribute("aria-label", el.textContent.replace(/\s+/g, " ").trim());
+    const nodos = [];
+    const recorrer = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (recorrer.nextNode()) nodos.push(recorrer.currentNode);
+    const letras = [];
+    nodos.forEach((nodo) => {
+      const frag = document.createDocumentFragment();
+      nodo.textContent.split(/(\s+)/).forEach((trozo) => {
+        if (!trozo) return;
+        if (/^\s+$/.test(trozo)) { frag.appendChild(document.createTextNode(" ")); return; }
+        const palabra = document.createElement("span");
+        palabra.className = "palabra";
+        palabra.setAttribute("aria-hidden", "true");
+        for (const c of trozo) {
+          const letra = document.createElement("span");
+          letra.className = "letra";
+          letra.textContent = c;
+          palabra.appendChild(letra);
+          letras.push(letra);
+        }
+        frag.appendChild(palabra);
+      });
+      nodo.replaceWith(frag);
+    });
+    // Textos largos aparecen igual de rápido que los cortos (máximo ~0.8 s).
+    const paso = Math.min(28, 800 / Math.max(letras.length, 1));
+    letras.forEach((letra, i) => letra.style.setProperty("--d", `${Math.round(i * paso)}ms`));
+    el.classList.add("texto-letras");
+  };
+
+  textos.forEach(dividir);
+  const observador = new IntersectionObserver((entradas) => {
+    entradas.forEach((e) => e.target.classList.toggle("visible", e.isIntersecting));
+  }, { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
+  textos.forEach((el) => observador.observe(el));
+})();
 </script>
 {% endblock %}
