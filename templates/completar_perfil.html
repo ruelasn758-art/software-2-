@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Completa tu perfil · PUNO REPORTA{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="kicker">Acceso con Google</p>
+  <h1>Completa tu perfil</h1>
+  <p>Entraste como <strong>{{ pendiente.correo }}</strong>. Para reportar necesitamos tu DNI, la foto del DNI y tus datos de contacto.</p>
+</section>
+
+<form class="grid-form" method="post" enctype="multipart/form-data" novalidate>
+  <input type="hidden" name="csrf_recuperacion" value="{{ csrf_recuperacion() }}">
+  <div class="card">
+    <h2>Identidad</h2>
+    {% include "_dni_identidad.html" %}
+    {% include "_dni_foto.html" %}
+    <label>Celular (9 dígitos)
+      <input type="text" name="telefono" required maxlength="9" inputmode="numeric" value="{{ request.form.telefono or '' }}">
+    </label>
+  </div>
+  <div class="card">
+    <h2>Vivienda y usuario</h2>
+    <label>Dirección donde vives
+      <input type="text" name="direccion" required maxlength="160" placeholder="Jr. Tacna 123, Barrio Magisterial" value="{{ request.form.direccion or '' }}">
+    </label>
+    <label>Referencia (opcional)
+      <input type="text" name="referencia" maxlength="160" value="{{ request.form.referencia or '' }}">
+    </label>
+    <label>Usuario
+      <input type="text" name="usuario" required maxlength="40" value="{{ request.form.usuario or pendiente.correo.split('@')[0]|lower|replace('.', '') }}">
+    </label>
+    {% include "_consentimiento.html" %}
+    <button class="btn btn-gold full" type="submit">Guardar y continuar</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dni-foto.js', v='20261212') }}"></script>
+<script src="{{ url_for('static', filename='js/dni-validar.js', v='20261211b') }}"></script>
+{% endblock %}
