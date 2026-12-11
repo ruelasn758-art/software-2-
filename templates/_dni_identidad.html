@@ -1,0 +1,17 @@
+<div class="dni-identidad" id="dni-identidad" data-api="{{ url_for('api_dni_validar') }}">
+  <label>DNI (8 dígitos)
+    <input type="text" id="dni" name="dni" required maxlength="8" minlength="8" pattern="[0-9]{8}" inputmode="numeric" autocomplete="off" value="{{ request.form.dni or '' }}">
+  </label>
+  <p class="dni-estado" id="dni-estado" role="status" aria-live="polite">Escribe tu DNI: completaremos tus nombres con los datos de RENIEC.</p>
+  <div class="dni-nombres">
+    <label>Nombres
+      <input type="text" name="nombres" maxlength="100" autocomplete="given-name" value="{{ request.form.nombres or '' }}">
+    </label>
+    <label>Apellido paterno
+      <input type="text" name="apellido_paterno" maxlength="60" autocomplete="family-name" value="{{ request.form.apellido_paterno or '' }}">
+    </label>
+    <label>Apellido materno
+      <input type="text" name="apellido_materno" maxlength="60" value="{{ request.form.apellido_materno or '' }}">
+    </label>
+  </div>
+</div>

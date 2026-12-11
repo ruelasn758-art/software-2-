@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Política de privacidad · PUNO REPORTA{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="kicker">Protección de datos personales · Ley N.° 29733</p>
+  <h1>Política de privacidad</h1>
+  <p>Cómo Puno Reporta, proyecto académico del curso EST323 Ingeniería de Software II, trata tus datos personales.</p>
+</section>
+
+<article class="card politica">
+  <h2>1. Qué datos recogemos</h2>
+  <ul>
+    <li>Identificación: número de DNI, nombres, apellidos y la foto del DNI.</li>
+    <li>Contacto: correo electrónico, celular, dirección y referencia de tu vivienda.</li>
+    <li>Reportes: fotos, ubicación y descripción de las incidencias que registres.</li>
+  </ul>
+
+  <h2>2. Para qué los usamos</h2>
+  <p>Para verificar que cada cuenta pertenece a una persona real, evitar reportes falsos, asignar cada incidencia al área responsable y avisarte del avance. No usamos tus datos con fines comerciales ni para publicidad.</p>
+
+  <h2>3. Verificación del DNI con RENIEC</h2>
+  <p>Para validar tu identidad consultamos tu número de DNI a un proveedor autorizado que obtiene los datos de RENIEC. La consulta se hace desde nuestro servidor. Solo guardamos tu DNI, tus nombres y tus apellidos, no el resto de la respuesta. Cada consulta queda registrada (qué DNI, quién y cuándo) para prevenir abusos. Si te registras con Google, recibimos tu nombre y tu correo verificados por Google.</p>
+
+  <h2>4. Quién puede verlos</h2>
+  <p>La foto y el número de tu DNI solo los ve el administrador del sistema. Las áreas que atienden incidencias ven tu nombre y tu contacto únicamente en los reportes que se les asignan. Los demás ciudadanos solo ven el tipo y el estado de los reportes en el mapa.</p>
+
+  <h2>5. Cuánto tiempo los conservamos</h2>
+  <p>Mientras tu cuenta esté activa o mientras sea necesario para atender tus reportes. Los reportes de la cuenta demo se eliminan a las 24 horas.</p>
+
+  <h2>6. Cómo los protegemos</h2>
+  <p>El sitio funciona solo con conexión cifrada (HTTPS). Las contraseñas se guardan cifradas, la foto del DNI se guarda fuera de la zona pública y el acceso está limitado según el rol de cada usuario.</p>
+
+  <h2>7. Tus derechos</h2>
+  <p>Puedes ejercer tus derechos de acceso, rectificación, cancelación y oposición (ARCO), así como revocar tu consentimiento, escribiéndonos desde <a href="{{ url_for('ayuda') }}#contacto">Ayuda → Escríbenos</a>. Si no quedas conforme con la respuesta, puedes acudir a la Autoridad Nacional de Protección de Datos Personales del Ministerio de Justicia y Derechos Humanos.</p>
+</article>
+{% endblock %}

@@ -1,0 +1,4 @@
+<label class="consentimiento">
+  <input type="checkbox" name="consentimiento" value="1" required {% if request.form.consentimiento %}checked{% endif %}>
+  <span>Autorizo el tratamiento de mis datos personales (DNI, nombres, foto del DNI y contacto), incluida su verificación con RENIEC, conforme a la Ley N.° 29733 y a la <a href="{{ url_for('privacidad') }}" target="_blank" rel="noopener">política de privacidad</a>.</span>
+</label>
