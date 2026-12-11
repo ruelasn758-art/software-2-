@@ -50,3 +50,64 @@ def cliente(request,tmp_path,monkeypatch):
     monkeypatch.setitem(sistema.app.config,"TESTING",True)
     monkeypatch.setitem(sistema.app.config,"PUBLIC_TUNNEL",False)
     return sistema.app.test_client()
+
+
+# ---- Ayudas para las mejoras (correo verificado, DNI con foto real, correos capturados)
+import io as _io
+import random as _random
+
+def imagen_prueba(ancho=1000, alto=630, brillo=128, formato="PNG", ruido=True):
+    """Imagen con textura (nítida) para pasar la validación de la foto del DNI."""
+    from PIL import Image
+    rnd = _random.Random(ancho * alto + brillo)
+    img = Image.new("L", (ancho, alto), brillo)
+    if ruido:
+        datos = [max(0, min(255, brillo + rnd.randint(-60, 60))) for _ in range(ancho * alto)]
+        img.putdata(datos)
+    buffer = _io.BytesIO()
+    img.convert("RGB").save(buffer, formato)
+    buffer.seek(0)
+    return buffer
+
+@pytest.fixture(autouse=True)
+def correos(monkeypatch):
+    """Captura los correos en lugar de enviarlos y evita consultas DNS reales."""
+    import cuentas_extra
+    enviados = []
+    monkeypatch.setattr(cuentas_extra, "enviar", lambda destino, asunto, cuerpo, **_: enviados.append((destino, asunto, cuerpo)))
+    monkeypatch.setattr(cuentas_extra, "dominio_tiene_mx", lambda dominio: not dominio.endswith(".invalid"))
+    # Contadores de intentos propios de cada prueba (la tabla es compartida en PostgreSQL).
+    import limites
+    monkeypatch.setattr(limites, "PREFIJO", uuid4().hex[:12] + ":")
+    # Sin proveedor de DNI salvo que la prueba lo active (DNI_PROVIDER=mock).
+    import dni_servicio
+    monkeypatch.delenv("DNI_PROVIDER", raising=False)
+    dni_servicio.limpiar_cache()
+    # Almacenamiento local y sin tareas automáticas en segundo plano durante las pruebas.
+    import almacenamiento
+    almacenamiento.usar(None)
+    monkeypatch.delenv("ALMACENAMIENTO", raising=False)
+    monkeypatch.setitem(sistema.app.config, "TAREAS_AUTOMATICAS", False)
+    yield enviados
+    almacenamiento.usar(None)
+
+def dni_mock(monkeypatch, nombres="MARIA ELENA", paterno="QUISPE", materno="MAMANI"):
+    """Agrega un DNI ficticio nuevo al proveedor de prueba (la base de PostgreSQL se comparte entre pruebas)."""
+    import dni_servicio
+    numero = str(30000000 + _random.randrange(60000000))
+    monkeypatch.setitem(dni_servicio.MockDniProvider.REGISTROS, numero, (nombres, paterno, materno))
+    return numero
+
+def proveedor_real(monkeypatch):
+    """Proveedor que no es "mock" (el mock nunca aprueba cuentas solo). Usa los mismos DNI ficticios."""
+    import dni_servicio
+
+    class ProveedorPrueba(dni_servicio.MockDniProvider):
+        nombre = "apisnetpe"
+
+    monkeypatch.setattr(dni_servicio, "crear_proveedor", lambda nombre=None: ProveedorPrueba())
+    return ProveedorPrueba
+
+def enlace_de(cuerpo):
+    import re as _re
+    return _re.search(r"https?://\S+", cuerpo).group(0)

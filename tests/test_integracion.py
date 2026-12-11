@@ -2,6 +2,7 @@ from io import BytesIO
 from uuid import uuid4
 import pytest
 import app as m
+from conftest import imagen_prueba, enlace_de
 
 def sesion(c,uid):
     with c.session_transaction() as s:
@@ -9,12 +10,14 @@ def sesion(c,uid):
         s["usuario_id"]=uid
 
 @pytest.fixture
-def caso(cliente):
+def caso(cliente,correos):
     c=cliente
     n=uuid4().int
     usuario=f"vecino{n:x}"
-    respuesta=c.post("/registro",data=dict(nombre="Vecino de prueba",usuario=usuario,dni=str(20000000+n%70000000),telefono="999888777",direccion="Calle de prueba 123",clave="Prueba123!",clave2="Prueba123!",dni_foto=(BytesIO(b"prueba"),"documento.png")))
+    respuesta=c.post("/registro",data=dict(nombre="Vecino de prueba",usuario=usuario,dni=str(20000000+n%70000000),telefono="999888777",direccion="Calle de prueba 123",correo=f"{usuario}@ejemplo.pe",consentimiento="1",clave="Prueba123!",clave2="Prueba123!",dni_foto=(imagen_prueba(),"documento.png")))
     assert respuesta.status_code==302
+    # Confirma el correo con el enlace recibido.
+    assert c.get(enlace_de(correos[-1][2])).status_code==302
     with m.app.app_context():
         db=m.get_db()
         uid=db.execute("SELECT id FROM usuarios WHERE usuario=?",(usuario,)).fetchone()[0]

@@ -13,7 +13,9 @@ import pytest
 from werkzeug.security import generate_password_hash
 from werkzeug.serving import make_server
 import app as sistema
+from conftest import enlace_de, imagen_prueba
 
+DNI = imagen_prueba().getvalue()  # la foto del DNI debe ser nítida y de al menos 800x500 px
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=")
 
 class Navegador:
@@ -30,7 +32,7 @@ class Navegador:
             for nombre,valor in (campos or {}).items():
                 partes.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{nombre}"\r\n\r\n{valor}\r\n'.encode())
             for nombre,archivo in archivos:
-                partes.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{nombre}"; filename="{archivo}"\r\nContent-Type: image/png\r\n\r\n'.encode()+PNG+b"\r\n")
+                partes.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{nombre}"; filename="{archivo}"\r\nContent-Type: image/png\r\n\r\n'.encode()+(DNI if nombre=="dni_foto" else PNG)+b"\r\n")
             body=b"".join(partes)+f"--{boundary}--\r\n".encode()
             headers["Content-Type"]="multipart/form-data; boundary="+boundary
         elif campos is not None:
@@ -69,14 +71,16 @@ def servidor_http(cliente):
         hilo.join(timeout=10)
         server.server_close()
 
-def test_recorrido_http_real_con_base_y_roles(servidor_http):
+def test_recorrido_http_real_con_base_y_roles(servidor_http, correos):
     base,admin,operador,categoria,clave=servidor_http
     vecino=Navegador(base); gestor=Navegador(base); entidad=Navegador(base); ajeno=Navegador(base)
     nombre="Persona ficticia "+uuid4().hex[:8]
     usuario="vecino"+uuid4().hex
     datos=dict(nombre=nombre,usuario=usuario,dni=str(20000000+uuid4().int%70000000),
-               telefono="999888777",direccion="Calle de prueba 123",clave=clave,clave2=clave)
+               telefono="999888777",direccion="Calle de prueba 123",correo=usuario[:40]+"@ejemplo.pe",consentimiento="1",clave=clave,clave2=clave)
     assert vecino.pedir("/registro",datos,[("dni_foto","prueba.png")])[0]==200
+    # Confirma el correo con el enlace recibido.
+    assert vecino.pedir(enlace_de(correos[-1][2]).split(base)[-1])[0]==200
     # Registro pendiente: todavía no puede reportar.
     assert "/reportar" not in vecino.pedir("/reportar")[1]
     gestor.entrar(admin["usuario"],clave)
@@ -116,7 +120,8 @@ def test_recorrido_http_real_con_base_y_roles(servidor_http):
             assert db.execute("SELECT COUNT(*) FROM public.auditoria WHERE tabla_afectada='reporte' AND id_registro=?",(rid,)).fetchone()[0]>=3
     # El titular puede descargar el archivo real; un anónimo no.
     with vecino.http.open(base+foto,timeout=10) as imagen:
-        assert imagen.status==200 and imagen.read()==PNG
+        # La foto se guarda optimizada (JPEG reducido), no como el archivo original.
+        assert imagen.status==200 and imagen.read()[:3]==b"\xff\xd8\xff"
     assert "/ingresar" in ajeno.pedir("/reporte/"+codigo)[1]
     assert ajeno.pedir(foto)[0]==401
     # La cuenta administradora no atiende incidencias ni ve la identidad del titular.
