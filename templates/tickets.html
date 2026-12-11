@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Soporte · PUNO REPORTA{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="kicker">Administrador</p>
+  <h1>Consultas de soporte</h1>
+  <p>Mensajes enviados desde la página de Ayuda. Responde al correo de cada persona y marca la consulta como atendida.</p>
+</section>
+
+<form class="filtros card" method="get">
+  <label>Estado
+    <select name="estado">
+      <option value="">Todos</option>
+      {% for e in ['Abierto', 'Atendido'] %}<option value="{{ e }}" {% if estado == e %}selected{% endif %}>{{ e }}</option>{% endfor %}
+    </select>
+  </label>
+  <button class="btn btn-ghost" type="submit">Filtrar</button>
+</form>
+
+{% if tickets %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Código</th><th>Persona</th><th>Consulta</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+        {% for t in tickets %}
+          <tr>
+            <td>{{ t.codigo }}<br><small>{{ (t.creado_en or '')[:16]|replace('T', ' ') }}</small></td>
+            <td>{{ t.nombre }}<br><small><a href="mailto:{{ t.correo }}?subject={{ ('Re: ' ~ t.codigo ~ ' ' ~ t.asunto)|urlencode }}">{{ t.correo }}</a></small></td>
+            <td><strong>{{ t.asunto }}</strong><br><small>{{ t.mensaje }}</small></td>
+            <td><span class="pill {{ 'solucionado' if t.estado == 'Atendido' else 'reportado' }}">{{ t.estado }}</span></td>
+            <td>
+              {% if t.estado == 'Abierto' %}
+                <form method="post">
+                  <input type="hidden" name="csrf_recuperacion" value="{{ csrf_recuperacion() }}">
+                  <input type="hidden" name="id" value="{{ t.id }}">
+                  <button class="btn btn-ghost" type="submit">Marcar atendido</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "_paginacion.html" %}
+{% else %}
+  <p class="card">No hay consultas con ese filtro.</p>
+{% endif %}
+{% endblock %}

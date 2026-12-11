@@ -42,6 +42,7 @@
         </tbody>
       </table>
     </div>
+    {% include "_paginacion.html" %}
   </section>
 
   <aside>
@@ -118,6 +119,7 @@
   {% else %}
     <p>No hay solicitudes.</p>
   {% endif %}
+{% include "_paginacion.html" %}
 </section>
 {% endif %}
 {% endblock %}

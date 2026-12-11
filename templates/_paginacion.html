@@ -1,0 +1,12 @@
+{% if paginacion and paginacion.paginas > 1 %}
+{% set args = request.args.to_dict() %}
+<nav class="paginacion" aria-label="Páginas">
+  {% if paginacion.anterior %}
+    <a href="{{ url_for(request.endpoint, **dict(request.view_args or {}, **dict(args, pagina=paginacion.anterior))) }}" rel="prev">← Anterior</a>
+  {% else %}<span class="inactivo">← Anterior</span>{% endif %}
+  <span class="actual">Página {{ paginacion.pagina }} de {{ paginacion.paginas }} · {{ paginacion.total }} en total</span>
+  {% if paginacion.siguiente %}
+    <a href="{{ url_for(request.endpoint, **dict(request.view_args or {}, **dict(args, pagina=paginacion.siguiente))) }}" rel="next">Siguiente →</a>
+  {% else %}<span class="inactivo">Siguiente →</span>{% endif %}
+</nav>
+{% endif %}

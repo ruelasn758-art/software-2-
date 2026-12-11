@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Ayuda · PUNO REPORTA{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="kicker">Soporte</p>
+  <h1>¿En qué te ayudamos?</h1>
+  <p>Revisa las preguntas frecuentes. Si no encuentras la respuesta, escríbenos y te daremos un código de seguimiento.</p>
+</section>
+
+<div class="ayuda">
+  <section class="card faq" aria-labelledby="faq-titulo">
+    <h2 id="faq-titulo">Preguntas frecuentes</h2>
+    {% for f in preguntas_frecuentes %}
+      <details>
+        <summary>{{ f.p }}</summary>
+        <p>{{ f.r }}</p>
+      </details>
+    {% endfor %}
+  </section>
+
+  <section class="card" id="contacto" aria-labelledby="contacto-titulo">
+    <h2 id="contacto-titulo">Escríbenos</h2>
+    <form method="post">
+      <input type="hidden" name="csrf_recuperacion" value="{{ csrf_recuperacion() }}">
+      <label>Nombre
+        <input type="text" name="nombre" maxlength="150" required value="{{ request.form.nombre or (usuario.nombre if usuario else '') }}">
+      </label>
+      <label>Correo para responderte
+        <input type="email" name="correo" maxlength="254" required autocomplete="email" value="{{ request.form.correo or '' }}">
+      </label>
+      <label>Asunto
+        <input type="text" name="asunto" maxlength="150" required value="{{ request.form.asunto or '' }}">
+      </label>
+      <label>Mensaje
+        <textarea name="mensaje" rows="5" maxlength="2000" required>{{ request.form.mensaje or '' }}</textarea>
+      </label>
+      <button class="btn btn-gold full" type="submit">Enviar consulta</button>
+    </form>
+    {% if whatsapp_soporte() %}
+      <p class="hint center">¿Prefieres chatear? <a href="{{ whatsapp_soporte() }}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

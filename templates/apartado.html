@@ -27,6 +27,7 @@
           <em class="pill {{ r.estado|replace(' ', '-')|lower }}">{{ r.estado }}</em>
         </a>
       {% endfor %}
+      {% include "_paginacion.html" %}
     {% else %}
       <p class="hint">Todavía no hay reportes de {{ meta.titulo|lower }} en Puno.</p>
     {% endif %}

@@ -39,6 +39,10 @@
 
     <div class="hero-actions">
       <a class="btn btn-gold" href="{{ url_for('reportar') }}">Reportar incidencia</a>
+      <form class="form-demo" method="post" action="{{ url_for('demo') }}">
+        <input type="hidden" name="csrf_recuperacion" value="{{ csrf_recuperacion() }}">
+        <button class="btn btn-demo" type="submit" title="Entra sin registrarte. Lo que reportes se borra en 24 horas.">Probar demo</button>
+      </form>
       <a class="btn btn-ghost" href="#como-funciona">Conocer cómo funciona ↓</a>
     </div>
   </div>

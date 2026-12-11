@@ -23,6 +23,7 @@
           <span class="pill {{ r.estado|replace(' ', '-')|lower }}">{{ r.estado }}</span>
         </a>
       {% endfor %}
+      {% include "_paginacion.html" %}
     {% else %}
       <p class="card">Aún no registras incidencias. {% if usuario.estado == 'Verificado' %}<a href="{{ url_for('reportar') }}">Reportar ahora</a>{% else %}Espera la verificación de tu DNI.{% endif %}</p>
     {% endif %}

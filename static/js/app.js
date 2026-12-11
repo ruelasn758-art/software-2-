@@ -50,9 +50,22 @@ const PunoReporta = {
     return mapa;
   },
 
+  // Los mapas se crean recién cuando están por verse (ahorra datos y acelera la carga).
+  cuandoVisible(el, fn) {
+    if (!("IntersectionObserver" in window)) return fn();
+    const obs = new IntersectionObserver((entradas) => {
+      if (entradas.some((e) => e.isIntersecting)) { obs.disconnect(); fn(); }
+    }, { rootMargin: "300px" });
+    obs.observe(el);
+  },
+
   mapaInicio() {
     const el = document.getElementById("mapa-inicio");
     if (!el) return;
+    this.cuandoVisible(el, () => this._mapaInicio());
+  },
+
+  _mapaInicio() {
     const mapa = this.mapaBase("mapa-inicio");
     const capas = [];
     this.mapaActivo = { mapa, porCodigo: {} };
@@ -101,16 +114,25 @@ const PunoReporta = {
   },
 
   mapaPunto(lat, lng, id) {
-    if (!document.getElementById(id)) return;
+    const el = document.getElementById(id);
+    if (!el) return;
+    this.cuandoVisible(el, () => this._mapaPunto(lat, lng, id));
+  },
+
+  _mapaPunto(lat, lng, id) {
     const mapa = this.mapaBase(id, 17);
     L.marker([lat, lng], { icon: this.pinIcon() }).addTo(mapa);
     mapa.setView([lat, lng], 17);
   },
 
   mapaFiltrado(opciones) {
-    const id = opciones.id;
-    const el = document.getElementById(id);
+    const el = document.getElementById(opciones.id);
     if (!el) return;
+    this.cuandoVisible(el, () => this._mapaFiltrado(opciones));
+  },
+
+  _mapaFiltrado(opciones) {
+    const id = opciones.id;
     const mapa = this.mapaBase(id);
     this.mapaActivo = { mapa, porCodigo: {} };
     const params = new URLSearchParams();
@@ -443,7 +465,7 @@ const PunoReporta = {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-  document.querySelectorAll(".flash").forEach((el) => {
+  document.querySelectorAll(".flash:not(.aviso-fijo)").forEach((el) => {
     setTimeout(() => el.classList.add("sale"), 4200);
   });
   document.querySelectorAll(".stat-btn span").forEach((el) => {

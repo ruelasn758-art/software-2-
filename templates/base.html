@@ -10,8 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20261203-mapa') }}">
+  {% set usa_mapa = usuario and request.endpoint in ['index', 'apartado', 'mapa_ciudadano', 'mis_reportes', 'reportar', 'detalle', 'atender', 'alertas'] %}
+  {% if usa_mapa %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename=hoja_estilos, v='20261211-mejoras') }}">
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
 </head>
 {% set ep = request.endpoint %}
@@ -26,12 +27,13 @@
   </div>
   {% endif %}
   {% if es_ciudadano %}
-  <aside class="side-ciudadano">
+  <aside class="side-ciudadano barra-menu">
     <a class="brand side-brand" href="{{ url_for('index') }}">
       <img class="brand-logo" src="{{ url_for('static', filename='img/logo-192.png') }}" alt="Logo PUNO REPORTA">
-      <span><strong>PUNO REPORTA</strong><small>Ciudadano</small></span>
+      <span><strong>PUNO REPORTA</strong><small>{{ 'Modo demo' if es_demo else 'Ciudadano' }}</small></span>
     </a>
-    <nav>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menú"><span></span></button>
+    <nav id="menu-principal">
       <a href="{{ url_for('index') }}" {% if ep == 'index' %}class="activo"{% endif %}>Inicio</a>
       <a href="{{ url_for('reportar') }}" {% if ep == 'reportar' %}class="activo"{% endif %}>Reportar</a>
       <a href="{{ url_for('mis_reportes') }}" {% if ep == 'mis_reportes' %}class="activo"{% endif %}>Mis reportes</a>
@@ -41,13 +43,14 @@
         <a class="side-cat {{ a.clase }}{% if ep == 'apartado' and request.view_args.slug == slug %} activo{% endif %}" href="{{ url_for('apartado', slug=slug) }}">{{ a.titulo }}</a>
       {% endfor %}
       <a href="{{ url_for('perfil') }}" {% if ep == 'perfil' %}class="activo"{% endif %}>Mi cuenta</a>
-      <a href="{{ url_for('salir') }}">Salir</a>
+      <a href="{{ url_for('ayuda') }}" {% if ep == 'ayuda' %}class="activo"{% endif %}>Ayuda</a>
+      <a href="{{ url_for('salir') }}" data-salir>Salir</a>
       <button class="tema-toggle" type="button" aria-pressed="false" title="Cambiar entre modo día y modo noche"><span class="tema-icono" aria-hidden="true">🌙</span><span class="tema-texto">Modo noche</span></button>
     </nav>
   </aside>
   {% else %}
   <div class="sky"></div>
-  <header class="topbar">
+  <header class="topbar barra-menu">
     <a class="brand" href="{{ url_for('index') }}">
       <img class="brand-logo" src="{{ url_for('static', filename='img/logo-192.png') }}" alt="Logo PUNO REPORTA">
       <span>
@@ -55,7 +58,8 @@
         <small>Proyecto académico · Puno</small>
       </span>
     </a>
-    <nav>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menú"><span></span></button>
+    <nav id="menu-principal">
       {% if landing %}
       <a href="{{ url_for('index') }}">Inicio</a>
       <a href="#como-funciona">¿Cómo funciona?</a>
@@ -71,9 +75,10 @@
         {% if es_admin %}
           <a href="{{ url_for('cuentas') }}">Recuperación{% if n_pendientes %} <em class="badge">{{ n_pendientes }}</em>{% endif %}</a>
           <a href="{{ url_for('cuentas',vista='cuentas') }}">Gestionar cuentas</a>
+          <a href="{{ url_for('tickets') }}">Soporte{% if n_tickets %} <em class="badge">{{ n_tickets }}</em>{% endif %}</a>
         {% endif %}
         <a href="{{ url_for('perfil') }}">{{ usuario.nombre }}{% if es_operador and usuario.area_nombre and usuario.area_nombre != usuario.nombre %}<small>{{ usuario.area_nombre }}</small>{% endif %}</a>
-        <a href="{{ url_for('salir') }}">Salir</a>
+        <a href="{{ url_for('salir') }}" data-salir>Salir</a>
       {% else %}
         <a href="{{ url_for('consultar') }}" {% if request.endpoint == 'consultar' %}class="activo"{% endif %}>Consultar</a>
         <a href="{{ url_for('ingresar') }}" {% if request.endpoint == 'ingresar' %}class="activo"{% endif %}>Ingresar</a>
@@ -88,9 +93,13 @@
     {% if es_ciudadano %}
       <header class="top-ciudadano">
         <p>Hola, {{ usuario.nombre.split(' ')[0] }}</p>
+        {% if es_demo %}<span class="aviso-demo">Modo demo · tus reportes se borran en 24 h</span>{% endif %}
       </header>
     {% endif %}
     <main class="wrap {% if es_ciudadano %}wrap-ciudadano{% endif %}">
+      {% if es_admin and dni_mock_activo() %}
+        <p class="flash flash-error aviso-fijo">Atención: DNI_PROVIDER=mock. Los DNI se validan con datos ficticios y ninguna cuenta se aprueba sola. Configura un proveedor real (ver DNI_RENIEC.md).</p>
+      {% endif %}
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
           <div class="flashes">
@@ -104,7 +113,7 @@
     </main>
     {% if not es_ciudadano and not landing %}
       <footer class="foot">
-        Sistema local de incidencias ciudadanas · EST323 Ingeniería de Software II
+        Sistema local de incidencias ciudadanas · EST323 Ingeniería de Software II · <a href="{{ url_for('ayuda') }}">Ayuda</a> · <a href="{{ url_for('privacidad') }}">Privacidad</a>
       </footer>
     {% endif %}
   </div>
@@ -131,11 +140,13 @@
       pintar();
     })();
   </script>
-  <script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+  {% include "_soporte_flotante.html" %}
+  <script src="{{ url_for('static', filename='js/interfaz.js', v='20261211') }}" defer></script>
+  {% if usa_mapa %}<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>{% endif %}
   <script>
     window.PUNO = { lat: {{ puno_lat }}, lng: {{ puno_lng }} };
   </script>
-  <script src="{{ url_for('static', filename='js/app.js', v='20261106-datos') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js', v='20261212') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
