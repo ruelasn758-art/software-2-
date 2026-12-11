@@ -54,8 +54,18 @@
     </div>
   </div>
 
-  {% if usuario.estado == 'Pendiente' %}
-    <p class="perfil-aviso">Tu DNI y domicilio están en revisión. Cuando el administrador los acepte, podrás reportar incidencias.</p>
+  {% if es_demo %}
+    <p class="perfil-aviso">Estás en el modo demo. Tus reportes no aparecen en el mapa público ni llegan a las entidades, y se borran solos en 24 horas.</p>
+  {% elif correo_pendiente %}
+    <div class="perfil-aviso">
+      <p>Confirma tu correo <strong>{{ extra.correo }}</strong> con el enlace que te enviamos (vence en 24 horas). Hasta entonces no podrás reportar.</p>
+      <form method="post" action="{{ url_for('reenviar_verificacion') }}">
+        <input type="hidden" name="csrf_recuperacion" value="{{ csrf_recuperacion() }}">
+        <button class="btn btn-ghost-claro" type="submit">Reenviar enlace de confirmación</button>
+      </form>
+    </div>
+  {% elif usuario.estado == 'Pendiente' %}
+    <p class="perfil-aviso">Tu DNI y domicilio están en revisión{% if extra and extra.revision_motivo %} ({{ extra.revision_motivo }}){% endif %}. Cuando el administrador los acepte, podrás reportar incidencias.</p>
   {% elif usuario.estado in ('Rechazado', 'Suspendido') %}
     <p class="perfil-aviso error">Cuenta {{ usuario.estado|lower }}. Motivo: {{ usuario.motivo or 'No indicado' }}.</p>
   {% endif %}
@@ -73,6 +83,7 @@
   <div class="perfil-datos">
     {% set datos = [
       ('🪪', 'DNI', usuario.dni),
+      ('✉️', 'Correo', (extra.correo ~ (' · confirmado' if extra.correo_verificado_en else ' · sin confirmar')) if extra and extra.correo else ''),
       ('📱', 'Celular', usuario.telefono),
       ('🏠', 'Dirección', usuario.direccion),
       ('📍', 'Referencia', usuario.referencia),
@@ -95,7 +106,7 @@
     <div class="perfil-galeria">
       {% for r in reportes[:8] %}
         <a href="{{ url_for('detalle', codigo=r.codigo) }}" title="{{ r.codigo }}">
-          <img src="{{ url_for('static', filename='uploads/fotos/' ~ r.foto) }}" alt="Foto del reporte {{ r.codigo }}" loading="lazy">
+          <img src="{{ url_for('static', filename='uploads/fotos/' ~ (r.foto|miniatura)) }}" alt="Foto del reporte {{ r.codigo }}" loading="lazy" decoding="async">
           <span>{{ r.categoria_nombre }} · {{ r.codigo }}<em class="pill {{ r.estado|replace(' ', '-')|lower }}">{{ r.estado }}</em></span>
         </a>
       {% endfor %}

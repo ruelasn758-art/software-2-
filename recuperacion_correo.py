@@ -1,6 +1,7 @@
 """Recuperación por DNI, revisión humana y enlace de correo de un solo uso."""
 import hashlib
 import json
+import os
 import re
 import secrets
 import smtplib
@@ -37,15 +38,10 @@ def limitar():
     ip = request.remote_addr
     if app.config.get('PUBLIC_TUNNEL') and ip in ('127.0.0.1', '::1'):
         ip = request.headers.get('CF-Connecting-IP') or ip
-    clave = (request.endpoint, ip)
-    ahora = time.monotonic()
-    with _lock:
-        for k in list(_intentos):
-            _intentos[k] = [t for t in _intentos[k] if ahora-t < 900]
-            if not _intentos[k]: del _intentos[k]
-        lista = _intentos.setdefault(clave, [])
-        if len(lista) >= 10: abort(429, 'Demasiados intentos. Espera 15 minutos.')
-        lista.append(ahora)
+    # Contador en la base de datos (limites.py): funciona con varios workers de gunicorn.
+    import limites
+    if limites.consumir([(("form", request.endpoint, ip), 10)], 900):
+        abort(429, 'Demasiados intentos. Espera 15 minutos.')
 
 def solicitar():
     if request.method == 'POST':
@@ -70,10 +66,14 @@ def solicitar():
                 db.commit()
         # No revela si un DNI o teléfono pertenece a una cuenta.
         flash('Si los datos coinciden con una cuenta habilitada, el administrador revisará tu solicitud y podrá contactarte al celular registrado. Tras aprobarla recibirás un enlace en el correo indicado. Si ya hay una solicitud pendiente, se conserva la original.', 'ok')
-        return redirect(url_for('recuperar'))
+        return redirect(url_for('recuperar_dni'))
     return render_template('recuperar.html')
 
 def configuracion():
+    # En Render: variables de entorno SMTP_USUARIO y SMTP_CLAVE (ver .env.example).
+    if os.environ.get('SMTP_USUARIO','').strip() and os.environ.get('SMTP_CLAVE','').strip():
+        return {'username':os.environ['SMTP_USUARIO'].strip(),'password':os.environ['SMTP_CLAVE'].strip(),
+                'host':os.environ.get('SMTP_SERVIDOR','smtp.gmail.com').strip(),'port':int(os.environ.get('SMTP_PUERTO','465'))}
     archivo=BASE/'private'/'correo'/'smtp.json'
     if not archivo.exists(): raise ValueError('Falta configurar Gmail. Ejecuta configurar_correo.bat en la computadora del sistema.')
     c=json.loads(archivo.read_text(encoding='utf-8-sig'))
@@ -83,7 +83,7 @@ def configuracion():
 def origen_publico():
     cpath=BASE/'private'/'correo'/'smtp.json'
     c=json.loads(cpath.read_text(encoding='utf-8-sig')) if cpath.exists() else {}
-    origen=c.get('public_url','').rstrip('/')
+    origen=(os.environ.get('PUBLIC_URL','').strip() or c.get('public_url','')).rstrip('/')
     if not origen:
         archivo=BASE/'ENLACE_MOVIL.txt'
         texto=archivo.read_text(encoding='utf-8-sig') if archivo.exists() else ''
@@ -94,15 +94,82 @@ def origen_publico():
         raise ValueError('Inicia el acceso móvil para generar un enlace HTTPS antes de enviar la recuperación.')
     return origen
 
-def enviar(destino, usuario, link):
+class ErrorCorreo(Exception):
+    """Fallo al enviar el correo. El mensaje nunca incluye la clave de la API."""
+
+
+def proveedor_correo():
+    """smtp (local) | brevo | resend (API HTTP, sirven en Render gratis, donde SMTP está bloqueado) | log."""
+    return os.environ.get('CORREO_PROVEEDOR', 'smtp').strip().lower() or 'smtp'
+
+
+def verificar_configuracion():
+    """Lanza ValueError si el proveedor elegido no tiene sus datos."""
+    proveedor = proveedor_correo()
+    if proveedor == 'log':
+        return
+    if proveedor in ('brevo', 'resend'):
+        if not os.environ.get('CORREO_API_KEY', '').strip() or not os.environ.get('CORREO_REMITENTE', '').strip():
+            raise ValueError(f'Falta CORREO_API_KEY o CORREO_REMITENTE para enviar correos con {proveedor}.')
+        return
+    if proveedor != 'smtp':
+        raise ValueError(f'CORREO_PROVEEDOR desconocido: {proveedor}. Usa smtp, brevo, resend o log.')
+    configuracion()
+
+
+def _remitente():
+    return (os.environ.get('CORREO_REMITENTE', '').strip(),
+            os.environ.get('CORREO_REMITENTE_NOMBRE', '').strip() or 'Puno Reporta')
+
+
+def _enviar_http(proveedor, destino, asunto, cuerpo):
+    import requests
+    clave = os.environ['CORREO_API_KEY'].strip()
+    correo, nombre = _remitente()
+    if proveedor == 'brevo':
+        url = 'https://api.brevo.com/v3/smtp/email'
+        cabeceras = {'api-key': clave, 'accept': 'application/json', 'content-type': 'application/json'}
+        datos = {'sender': {'email': correo, 'name': nombre}, 'to': [{'email': destino}],
+                 'subject': asunto, 'textContent': cuerpo}
+    else:
+        url = 'https://api.resend.com/emails'
+        cabeceras = {'Authorization': f'Bearer {clave}', 'Content-Type': 'application/json'}
+        datos = {'from': f'{nombre} <{correo}>', 'to': [destino], 'subject': asunto, 'text': cuerpo}
+    try:
+        respuesta = requests.post(url, json=datos, headers=cabeceras, timeout=10)
+    except requests.RequestException as error:
+        raise ErrorCorreo(f'{proveedor}: no se pudo conectar ({type(error).__name__}).') from None
+    if respuesta.status_code >= 400:
+        detalle = (respuesta.text or '')[:200].replace(clave, '***')
+        raise ErrorCorreo(f'{proveedor} respondió {respuesta.status_code}: {detalle}')
+
+
+def enviar_correo(destino, asunto, cuerpo):
+    proveedor = proveedor_correo()
+    verificar_configuracion()
+    if proveedor == 'log':
+        print(f'[correo:log] Para: {destino}\nAsunto: {asunto}\n{cuerpo}\n', flush=True)
+        return
+    if proveedor in ('brevo', 'resend'):
+        _enviar_http(proveedor, destino, asunto, cuerpo)
+        return
     c=configuracion()
     mensaje=EmailMessage()
     mensaje['From']=c['username'];mensaje['To']=destino
-    mensaje['Subject']='Recupera tu cuenta de Puno Reporta'
-    mensaje.set_content(f'El administrador verificó tu solicitud.\n\nTu usuario es: {usuario}\n\nCrea una nueva contraseña con este enlace:\n{link}\n\nVence en 30 minutos y solo puede usarse una vez. Si no solicitaste la recuperación, ignora este mensaje.\nPuno Reporta')
-    with smtplib.SMTP_SSL('smtp.gmail.com',465,context=ssl.create_default_context(),timeout=20) as smtp:
-        smtp.login(c['username'],c['password'])
-        smtp.send_message(mensaje)
+    mensaje['Subject']=asunto
+    mensaje.set_content(cuerpo)
+    servidor,puerto=c.get('host','smtp.gmail.com'),int(c.get('port',465))
+    if puerto==587:
+        with smtplib.SMTP(servidor,puerto,timeout=20) as smtp:
+            smtp.starttls(context=ssl.create_default_context())
+            smtp.login(c['username'],c['password']);smtp.send_message(mensaje)
+    else:
+        with smtplib.SMTP_SSL(servidor,puerto,context=ssl.create_default_context(),timeout=20) as smtp:
+            smtp.login(c['username'],c['password']);smtp.send_message(mensaje)
+
+def enviar(destino, usuario, link):
+    enviar_correo(destino,'Recupera tu cuenta de Puno Reporta',
+                  f'El administrador verificó tu solicitud.\n\nTu usuario es: {usuario}\n\nCrea una nueva contraseña con este enlace:\n{link}\n\nVence en 30 minutos y solo puede usarse una vez. Si no solicitaste la recuperación, ignora este mensaje.\nPuno Reporta')
 
 def firmador():
     return URLSafeTimedSerializer(app.secret_key,salt='puno-recuperacion-correo-v1')
@@ -124,7 +191,7 @@ def resolver(fila):
         if not persona or persona['estado']!='Verificado':
             flash('La cuenta no está habilitada para recuperación.','error');return redirect(url_for('cuentas'))
         try:
-            configuracion();origen=origen_publico()
+            verificar_configuracion();origen=origen_publico()
         except (ValueError,OSError) as e:
             flash(str(e),'error');return redirect(url_for('cuentas'))
         nonce=secrets.token_urlsafe(32)
@@ -133,7 +200,7 @@ def resolver(fila):
         db.execute("UPDATE recuperaciones SET estado='Aprobada',codigo_clave=?,resuelto_en=? WHERE id=?",(huella,ahora,rid));db.commit()
         try:
             enviar(fila['correo_recuperacion'],fila['usuario'],origen+url_for('recuperar_enlace',token=token))
-        except (OSError,smtplib.SMTPException,ValueError):
+        except (OSError,smtplib.SMTPException,ValueError,ErrorCorreo):
             db.execute("UPDATE recuperaciones SET estado='Pendiente',codigo_clave=NULL,resuelto_en=NULL WHERE id=?",(rid,));db.commit()
             flash('No se pudo enviar el correo. La solicitud sigue pendiente; revisa la configuración de Gmail e inténtalo otra vez.','error')
         else:

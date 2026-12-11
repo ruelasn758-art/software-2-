@@ -57,6 +57,8 @@ class Conexion:
 
     def rollback(self):
         self.raw.rollback()
+        # El rollback deshace también el SET search_path de la transacción.
+        self._contexto()
 
     def close(self):
         self.raw.close()

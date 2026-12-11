@@ -16,7 +16,24 @@
       {% if persona.referencia %}<li><strong>Referencia:</strong> {{ persona.referencia }}</li>{% endif %}
       {% if persona.area_nombre %}<li><strong>Área:</strong> {{ persona.area_nombre }}</li>{% endif %}
       {% if persona.motivo %}<li><strong>Motivo:</strong> {{ persona.motivo }}</li>{% endif %}
+      {% if extra and extra.correo %}<li><strong>Correo:</strong> {{ extra.correo }} · {{ 'confirmado' if extra.correo_verificado_en else 'sin confirmar' }}</li>{% endif %}
+      {% if extra and extra.google_sub %}<li><strong>Acceso:</strong> cuenta vinculada con Google</li>{% endif %}
     </ul>
+    {% if validacion %}
+      <h2>Validación automática del DNI</h2>
+      <ul class="meta">
+        {% set textos = {'coincide': 'coincide', 'no_coincide': 'NO coincide', 'ilegible': 'no se pudo leer', 'sin_ocr': 'OCR no instalado', 'no_disponible': 'no configurado', 'pendiente': 'pendiente (el proveedor falló; se reintenta solo)', 'no_encontrado': 'DNI NO encontrado'} %}
+        <li><strong>DNI verificado:</strong>
+          {% if extra.dni_verificado %}sí · fuente {{ extra.fuente_verificacion }} · {{ (extra.fecha_verificacion or '')[:16]|replace('T', ' ') }}{% else %}no{% endif %}</li>
+        <li><strong>RENIEC:</strong> {{ textos.get(validacion.reniec, validacion.reniec or '—') }}</li>
+        {% if extra.nombres %}<li><strong>Nombres registrados:</strong> {{ extra.nombres }} {{ extra.apellido_paterno or '' }} {{ extra.apellido_materno or '' }}</li>{% endif %}
+        {% if validacion.google %}<li><strong>Nombre de Google vs. RENIEC:</strong> {{ textos.get(validacion.google) }}</li>{% endif %}
+        {% if extra.consentimiento_en %}<li><strong>Consentimiento (Ley 29733):</strong> {{ extra.consentimiento_en[:16]|replace('T', ' ') }}</li>{% endif %}
+        <li><strong>Lectura OCR del número:</strong> {{ textos.get(validacion.ocr, validacion.ocr or '—') }}{% if validacion.ocr_numeros %} ({{ validacion.ocr_numeros|join(', ') }}){% endif %}</li>
+        <li><strong>Calidad de la foto:</strong> brillo {{ validacion.brillo }} · nitidez {{ validacion.nitidez }}</li>
+        {% if extra.revision_motivo %}<li><strong>Por qué está en revisión:</strong> {{ extra.revision_motivo }}</li>{% endif %}
+      </ul>
+    {% endif %}
     {% if persona.dni_foto %}
       <h2>Foto del DNI</h2>
       <img class="foto" src="{{ url_for('ver_dni', nombre=persona.dni_foto) }}" alt="DNI">

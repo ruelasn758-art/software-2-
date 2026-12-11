@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}¿Olvidaste tu contraseña? · PUNO REPORTA{% endblock %}
+{% block content %}
+<div class="auth">
+  <section class="page-head">
+    <p class="kicker">Recuperación</p>
+    <h1>¿Olvidaste tu contraseña?</h1>
+    <p>Escribe el correo de tu cuenta. Te enviaremos un enlace para crear una nueva contraseña; vence en 30 minutos y solo sirve una vez.</p>
+  </section>
+  <form class="card" method="post">
+    <input type="hidden" name="csrf_recuperacion" value="{{ csrf_recuperacion() }}">
+    <label>Correo de tu cuenta
+      <input type="email" name="correo" maxlength="254" autocomplete="email" required>
+    </label>
+    <button class="btn btn-gold full" type="submit">Enviar enlace</button>
+    <p class="hint center">
+      ¿Tu cuenta no tiene correo registrado? <a href="{{ url_for('recuperar_dni') }}">Solicita ayuda con tu DNI</a><br>
+      <a href="{{ url_for('ingresar') }}">Volver a ingresar</a>
+    </p>
+  </form>
+</div>
+{% endblock %}

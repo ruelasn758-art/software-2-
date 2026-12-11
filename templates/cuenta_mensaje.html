@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }} · PUNO REPORTA{% endblock %}
+{% block content %}
+<div class="auth">
+  <div class="card">
+    <h2>{{ titulo }}</h2>
+    <p>{{ mensaje }}</p>
+    <a class="btn btn-gold" href="{{ url_for('perfil') if usuario else url_for('ingresar') }}">{{ 'Ir a mi cuenta' if usuario else 'Ingresar' }}</a>
+  </div>
+</div>
+{% endblock %}
