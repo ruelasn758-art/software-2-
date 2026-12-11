@@ -19,3 +19,6 @@ tests/*.png
 /imagen reporta puno
 /Hoja_taller_sesion4_EST323.pdf
 /ENLACE_MOVIL.txt
+
+# Generado al iniciar a partir de style.css
+static/css/style.min.css

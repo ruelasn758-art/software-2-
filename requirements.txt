@@ -1,2 +1,14 @@
 flask==3.1.3
 psycopg[binary]>=3.2,<4
+# Servidor de producción (comando de inicio en Render: gunicorn render_app:app ...)
+gunicorn>=23,<24
+# Validación de la foto del DNI, compresión y miniaturas de fotos
+Pillow>=11,<13
+# Comprobación de registros MX del correo
+dnspython>=2.6,<3
+# Correo por API HTTP (Brevo / Resend)
+requests>=2.32,<3
+# Almacenamiento S3 compatible (Cloudflare R2, Supabase Storage)
+boto3>=1.35,<2
+# Opcional: lectura OCR del DNI (requiere instalar Tesseract en el sistema)
+# pytesseract>=0.3.13

@@ -5,12 +5,13 @@ Roles: administrador, ciudadano y operador de área.
 
 from __future__ import annotations
 
+import gzip
 import json
+import os
 import re
 import secrets
 import sqlite3
-import almacen
-import database_backend
+import sys
 from datetime import datetime
 from functools import wraps
 from pathlib import Path
@@ -36,6 +37,26 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
 BASE_DIR = Path(__file__).resolve().parent
+
+
+def cargar_env(archivo: Path = BASE_DIR / ".env") -> None:
+    """Carga variables de un archivo .env local (no se sube a GitHub). En Render se usan las del panel."""
+    if not archivo.exists():
+        return
+    for linea in archivo.read_text(encoding="utf-8-sig").splitlines():
+        linea = linea.strip()
+        if linea and not linea.startswith("#") and "=" in linea:
+            nombre, valor = linea.split("=", 1)
+            os.environ.setdefault(nombre.strip(), valor.strip().strip('"').strip("'"))
+
+
+cargar_env()
+
+import almacen  # noqa: E402  (después de cargar .env: usan DATABASE_URL)
+import almacenamiento  # noqa: E402
+import database_backend  # noqa: E402
+import imagenes  # noqa: E402
+
 DB_PATH = BASE_DIR / "puno_reporta.db"
 UPLOAD_FOTOS = BASE_DIR / "static" / "uploads" / "fotos"
 UPLOAD_EVIDENCIAS = BASE_DIR / "static" / "uploads" / "evidencias"
@@ -48,7 +69,6 @@ PUNO_LNG = -70.0219
 
 def clave_sesion_local():
     # En hostings con disco temporal, una clave fija evita cerrar sesiones al reiniciar.
-    import os
     if os.environ.get("PUNO_SECRET_KEY", "").strip():
         return os.environ["PUNO_SECRET_KEY"].strip()
     archivo = BASE_DIR / "private" / "security" / "session-key.txt"
@@ -127,7 +147,9 @@ def proteger_acceso_publico():
         user = None
     if app.config["PUBLIC_TUNNEL"] and request.method == "POST":
         origen = request.headers.get("Origin") or request.headers.get("Referer")
-        if not origen or urlsplit(origen).netloc != request.host:
+        # Los clientes de la API (apps, Postman) no envían Origin; un navegador de otro sitio sí.
+        cliente_api = (request.endpoint or "").startswith(("api_auth_", "tareas_")) and not origen
+        if not cliente_api and (not origen or urlsplit(origen).netloc != request.host):
             abort(403)
     privadas = {"api_reportes", "api_buscar_lugar", "api_direccion", "detalle", "consultar"}
     if not user and (request.endpoint in privadas or foto):
@@ -138,6 +160,8 @@ def proteger_acceso_publico():
         partes = fichero.relative_to(uploads).parts
         if len(partes) != 2: abort(404)
         carpeta, nombre = partes
+        if nombre.startswith(imagenes.PREFIJO_MINI):  # miniatura: se autoriza como su foto original
+            nombre = nombre[len(imagenes.PREFIJO_MINI):]
         db = get_db()
         if carpeta.lower() == "evidencias":
             consulta = "SELECT r.* FROM reportes r JOIN evidencias e ON r.id=e.reporte_id WHERE e.fotografia=?"
@@ -150,6 +174,10 @@ def proteger_acceso_publico():
         else: abort(404)
         r = db.execute(consulta, params).fetchone()
         if not r or not (r["usuario_id"] == user["id"] or puede_atender(user,r)): abort(404)
+        # Con almacenamiento S3, tras revisar el permiso se redirige a una URL firmada de corta duración.
+        firmada = almacenamiento.url(fichero, expira=300)
+        if firmada:
+            return redirect(firmada)
 
 
 def get_db() -> sqlite3.Connection:
@@ -184,6 +212,7 @@ def init_db() -> None:
         with app.app_context():
             db = get_db()
             db.execute('SELECT id FROM usuarios LIMIT 1')
+            cuentas_extra.asegurar_tablas_postgres(db)
         for carpeta in (UPLOAD_FOTOS, UPLOAD_EVIDENCIAS, UPLOAD_DNI):
             carpeta.mkdir(parents=True, exist_ok=True)
         return
@@ -291,6 +320,7 @@ def init_db() -> None:
     ensure_column(db, "reportes", "operador_id", "INTEGER REFERENCES usuarios(id)")
     ensure_column(db, "reportes", "referencia", "TEXT")
     ensure_column(db, "reportes", "direccion_mapa", "TEXT")
+    cuentas_extra.asegurar_tablas_sqlite(db)
 
     if db.execute("SELECT COUNT(*) FROM areas").fetchone()[0] == 0:
         db.executemany(
@@ -378,7 +408,13 @@ def guardar_archivo(file_storage, carpeta: Path) -> str:
     ext = original.rsplit(".", 1)[1].lower() if "." in original else "jpg"
     nombre = f"{datetime.now().strftime('%Y%m%d%H%M%S')}_{uuid4().hex[:8]}.{ext}"
     file_storage.save(carpeta / nombre)
-    almacen.guardar(carpeta / nombre)
+    if carpeta in (UPLOAD_FOTOS, UPLOAD_EVIDENCIAS):
+        # Fotos de reportes y evidencias: se reducen, se comprimen y se crea su miniatura.
+        nombre = imagenes.optimizar_foto(carpeta / nombre).name
+        miniatura = carpeta / imagenes.nombre_miniatura(nombre)
+        if miniatura.exists():
+            almacenamiento.guardar(miniatura)
+    almacenamiento.guardar(carpeta / nombre)
     return nombre
 
 
@@ -562,7 +598,8 @@ def guardar_referencias(reporte_id, fotos):
     except Exception:
         db.rollback()
         for nombre in guardados:
-            (UPLOAD_FOTOS / nombre).unlink(missing_ok=True)
+            almacenamiento.eliminar(UPLOAD_FOTOS / nombre)
+            almacenamiento.eliminar(UPLOAD_FOTOS / imagenes.nombre_miniatura(nombre))
         raise
 
 
@@ -599,20 +636,34 @@ def reporte_completo(codigo: str) -> dict | None:
     return {"reporte": fila, "evidencias": evidencias, "notificaciones": notificaciones, "fotos_referencia": listar_referencias(fila["id"])}
 
 
-def listar_reportes(
-    estado: str | None = None,
-    area_id: int | None = None,
-    usuario_id: int | None = None,
-    categoria: str | None = None,
-):
+POR_PAGINA = 15
+
+
+def paginacion(total: int, pagina: int, por_pagina: int = POR_PAGINA) -> dict:
+    paginas = max(1, -(-total // por_pagina))
+    pagina = min(max(1, pagina), paginas)
+    return {"pagina": pagina, "paginas": paginas, "total": total,
+            "anterior": pagina - 1 if pagina > 1 else None,
+            "siguiente": pagina + 1 if pagina < paginas else None}
+
+
+def pagina_actual() -> int:
+    return max(1, request.args.get("pagina", 1, type=int) or 1)
+
+
+def _filtro_reportes(estado, area_id, usuario_id, categoria, incluir_demo_de):
     sql = """
-        SELECT r.*, c.nombre AS categoria_nombre, a.nombre AS area_nombre, a.dependencia
         FROM reportes r
         JOIN categorias c ON c.id = r.categoria_id
         JOIN areas a ON a.id = r.area_id
         WHERE 1=1
     """
     params: list = []
+    if not usuario_id:
+        # Los reportes de la cuenta demo no salen en el mapa ni en los listados públicos.
+        sql += (" AND NOT EXISTS (SELECT 1 FROM cuenta_extra ce WHERE ce.usuario_id = r.usuario_id"
+                " AND ce.es_demo = 1 AND r.usuario_id <> COALESCE(?, -1))")
+        params.append(incluir_demo_de)
     if estado:
         sql += " AND r.estado = ?"
         params.append(estado)
@@ -625,7 +676,29 @@ def listar_reportes(
     if categoria:
         sql += " AND c.nombre = ?"
         params.append(categoria)
+    return sql, params
+
+
+def contar_reportes(estado=None, area_id=None, usuario_id=None, categoria=None, incluir_demo_de=None) -> int:
+    sql, params = _filtro_reportes(estado, area_id, usuario_id, categoria, incluir_demo_de)
+    return get_db().execute("SELECT COUNT(*) " + sql, params).fetchone()[0]
+
+
+def listar_reportes(
+    estado: str | None = None,
+    area_id: int | None = None,
+    usuario_id: int | None = None,
+    categoria: str | None = None,
+    *,
+    pagina: int | None = None,
+    incluir_demo_de: int | None = None,
+):
+    filtro, params = _filtro_reportes(estado, area_id, usuario_id, categoria, incluir_demo_de)
+    sql = "SELECT r.*, c.nombre AS categoria_nombre, a.nombre AS area_nombre, a.dependencia " + filtro
     sql += " ORDER BY r.id DESC"
+    if pagina:
+        sql += " LIMIT ? OFFSET ?"
+        params += [POR_PAGINA, (pagina - 1) * POR_PAGINA]
     return get_db().execute(sql, params).fetchall()
 
 
@@ -647,7 +720,12 @@ def inject_globals():
         ).fetchone()[0]
     if user and user["rol"] == "administrador":
         n_pendientes = get_db().execute("SELECT COUNT(*) FROM recuperaciones WHERE estado='Pendiente'").fetchone()[0]
+        n_tickets = get_db().execute("SELECT COUNT(*) FROM ticket_soporte WHERE estado='Abierto'").fetchone()[0]
+    else:
+        n_tickets = 0
     return {
+        "n_tickets": n_tickets,
+        "es_demo": bool(user and cuentas_extra.es_demo(user["id"])),
         "puno_lat": PUNO_LAT,
         "puno_lng": PUNO_LNG,
         "usuario": user,
@@ -680,7 +758,7 @@ def index():
     if user and user["rol"] == "ciudadano":
         mios = listar_reportes(usuario_id=user["id"])
         conteos = {
-            slug: len(listar_reportes(categoria=meta["categoria"]))
+            slug: contar_reportes(categoria=meta["categoria"])
             for slug, meta in APARTADOS.items()
         }
         return render_template("ciudadano.html", mios=mios, conteos=conteos)
@@ -705,14 +783,17 @@ def apartado(slug: str):
     meta = APARTADOS.get(slug)
     if not meta:
         abort(404)
-    reportes = listar_reportes(categoria=meta["categoria"])
-    return render_template("apartado.html", meta=meta, slug=slug, reportes=reportes)
+    user = usuario_actual()
+    total = contar_reportes(categoria=meta["categoria"], incluir_demo_de=user["id"])
+    pag = paginacion(total, pagina_actual())
+    reportes = listar_reportes(categoria=meta["categoria"], incluir_demo_de=user["id"], pagina=pag["pagina"])
+    return render_template("apartado.html", meta=meta, slug=slug, reportes=reportes, paginacion=pag)
 
 
 @app.route("/mapa")
 @login_required("ciudadano")
 def mapa_ciudadano():
-    return render_template("mapa_ciudadano.html", reportes=listar_reportes())
+    return render_template("mapa_ciudadano.html", reportes=listar_reportes(incluir_demo_de=session.get("usuario_id")))
 
 
 @app.route("/api/reportes")
@@ -724,7 +805,8 @@ def api_reportes():
     categoria = request.args.get("categoria") or None
     mios = request.args.get("mios") == "1"
     usuario_id = user["id"] if mios and user and user["rol"] == "ciudadano" else None
-    filas = listar_reportes(area_id=area_id, categoria=categoria, usuario_id=usuario_id)
+    filas = listar_reportes(area_id=area_id, categoria=categoria, usuario_id=usuario_id,
+                            incluir_demo_de=user["id"] if user else None)
     return jsonify(
         [
             {
@@ -805,31 +887,13 @@ def ingresar():
     if usuario_actual():
         return redirect(url_for("inicio_segun_rol"))
     if request.method == "POST":
-        usuario = (request.form.get("usuario") or "").strip().lower()
-        clave = request.form.get("clave") or ""
-        fila = get_db().execute(
-            "SELECT * FROM usuarios WHERE usuario = ?",
-            (usuario,),
-        ).fetchone()
-        if not fila or not check_password_hash(fila["clave_hash"], clave):
-            flash("Usuario o contraseña incorrectos.", "error")
-            return render_template("ingresar.html")
-        if fila["estado"] == "Suspendido":
-            flash("Tu cuenta está suspendida. Habla con la municipalidad.", "error")
-            return render_template("ingresar.html")
-        session.clear()
-        session["usuario_id"] = fila["id"]
-        session["rol"] = fila["rol"]
-        if fila["estado"] == "Pendiente":
-            flash("Tu cuenta está en revisión. Un administrador validará tu DNI.", "ok")
-        elif fila["estado"] == "Rechazado":
-            flash("Tu verificación fue rechazada. Revisa el motivo en tu perfil.", "error")
-        else:
-            flash(f"Bienvenido, {fila['nombre']}.", "ok")
-        destino = request.values.get("siguiente") or url_for("inicio_segun_rol")
-        if destino.startswith("/") and not destino.startswith("//") and "\\" not in destino:
-            return redirect(destino)
-        return redirect(url_for("inicio_segun_rol"))
+        # Misma lógica que POST /api/auth/login (con límite de intentos fallidos).
+        fila, error, codigo = cuentas_extra.autenticar(request.form.get("usuario"), request.form.get("clave"))
+        if not fila:
+            flash(error, "error")
+            return render_template("ingresar.html"), (429 if codigo == 429 else 200)
+        cuentas_extra.iniciar_sesion(fila)
+        return redirect(cuentas_extra.destino_seguro(request.values.get("siguiente")))
     return render_template("ingresar.html")
 
 
@@ -845,76 +909,29 @@ def registro():
     if usuario_actual():
         return redirect(url_for("inicio_segun_rol"))
     if request.method == "POST":
-        nombre = (request.form.get("nombre") or "").strip()
-        usuario = (request.form.get("usuario") or "").strip().lower()
-        dni = (request.form.get("dni") or "").strip()
-        telefono = (request.form.get("telefono") or "").strip()
-        direccion = (request.form.get("direccion") or "").strip()
-        referencia = (request.form.get("referencia") or "").strip()
-        clave = request.form.get("clave") or ""
-        clave2 = request.form.get("clave2") or ""
-        dni_foto = request.files.get("dni_foto")
-        errores = []
-        if len(nombre) < 5:
-            errores.append("Escribe tu nombre completo.")
-        if len(usuario) < 4 or " " in usuario:
-            errores.append("El usuario debe tener al menos 4 caracteres, sin espacios.")
-        if not DNI_RE.match(dni):
-            errores.append("El DNI debe tener 8 dígitos.")
-        if not CEL_RE.match(telefono):
-            errores.append("El celular debe tener 9 dígitos y empezar con 9.")
-        if len(direccion) < 8:
-            errores.append("Indica tu dirección de vivienda en Puno.")
-        if len(clave) < 6:
-            errores.append("La contraseña debe tener al menos 6 caracteres.")
-        if clave != clave2:
-            errores.append("Las contraseñas no coinciden.")
-        if not dni_foto or not dni_foto.filename:
-            errores.append("Sube una foto nítida de tu DNI.")
-        elif not allowed_file(dni_foto.filename):
-            errores.append("La foto del DNI debe ser JPG, PNG o WEBP.")
-        db = get_db()
-        if db.execute("SELECT id FROM usuarios WHERE usuario = ?", (usuario,)).fetchone():
-            errores.append("Ese nombre de usuario ya existe.")
-        if db.execute("SELECT id FROM usuarios WHERE dni = ?", (dni,)).fetchone():
-            errores.append("Ese DNI ya está registrado.")
+        # Misma lógica que POST /api/auth/register.
+        errores, uid = cuentas_extra.registrar_ciudadano(request.form, request.files.get("dni_foto"))
         if errores:
             for e in errores:
                 flash(e, "error")
             return render_template("registro.html"), 400
-        archivo = guardar_archivo(dni_foto, UPLOAD_DNI)
-        codigo = siguiente_codigo("US", "usuarios")
-        db.execute(
-            """
-            INSERT INTO usuarios (
-                codigo, rol, usuario, clave_hash, nombre, dni, dni_foto, telefono,
-                direccion, referencia, estado, creado_en
-            ) VALUES (?, 'ciudadano', ?, ?, ?, ?, ?, ?, ?, ?, 'Pendiente', ?)
-            """,
-            (
-                codigo,
-                usuario,
-                generate_password_hash(clave),
-                nombre,
-                dni,
-                archivo,
-                telefono,
-                direccion,
-                referencia,
-                datetime.now().isoformat(timespec="seconds"),
-            ),
-        )
-        db.commit()
-        nuevo = db.execute("SELECT id FROM usuarios WHERE usuario = ?", (usuario,)).fetchone()
-        session["usuario_id"] = nuevo["id"]
+        session.clear()
+        session["usuario_id"] = uid
         session["rol"] = "ciudadano"
-        flash("Cuenta creada. Un administrador revisará tu DNI antes de que puedas reportar.", "ok")
+        flash(cuentas_extra.mensaje_registro(uid), "ok")
         return redirect(url_for("perfil"))
     return render_template("registro.html")
 
 
 @app.route("/recuperar", methods=["GET", "POST"])
 def recuperar():
+    # Recuperación por correo: enlace de un solo uso que vence en 30 minutos.
+    return cuentas_extra.olvide_clave()
+
+
+@app.route("/recuperar/dni", methods=["GET", "POST"])
+def recuperar_dni():
+    # Para cuentas antiguas sin correo: revisión del administrador con el DNI.
     return recuperacion_correo.solicitar()
 
 
@@ -955,9 +972,30 @@ def recuperar_clave():
     return render_template("recuperar_clave.html")
 
 
+_sin_perfil: set[tuple[int, str]] = set()  # imágenes que no existen en el bucket (evita consultas repetidas)
+
+
+def rutas_perfil(uid: int, tipo: str) -> list[Path]:
+    """Rutas posibles de la imagen (todas las extensiones si se guarda en un bucket)."""
+    if almacenamiento.backend().remoto:
+        return [UPLOAD_PERFILES / f"{uid}-{tipo}.{ext}" for ext in sorted(ALLOWED_EXTENSIONS)]
+    return list(UPLOAD_PERFILES.glob(f"{uid}-{tipo}.*"))
+
+
 def imagen_perfil(uid: int, tipo: str) -> Path | None:
     """Foto de perfil o de portada guardada para un usuario, si existe."""
-    return next(iter(sorted(UPLOAD_PERFILES.glob(f"{uid}-{tipo}.*"))), None)
+    local = next(iter(sorted(UPLOAD_PERFILES.glob(f"{uid}-{tipo}.*"))), None)
+    if local or not almacenamiento.backend().remoto or (uid, tipo) in _sin_perfil:
+        return local
+    # El disco de Render se borra al reiniciar: se recupera la copia del bucket.
+    for ruta in rutas_perfil(uid, tipo):
+        datos = almacenamiento.leer(ruta)
+        if datos:
+            UPLOAD_PERFILES.mkdir(parents=True, exist_ok=True)
+            ruta.write_bytes(datos)
+            return ruta
+    _sin_perfil.add((uid, tipo))
+    return None
 
 
 @app.route("/perfil", methods=["GET", "POST"])
@@ -971,9 +1009,9 @@ def perfil():
             abort(400)
         UPLOAD_PERFILES.mkdir(parents=True, exist_ok=True)
         if request.form.get("accion") == "quitar":
-            for viejo in UPLOAD_PERFILES.glob(f"{user['id']}-{tipo}.*"):
-                viejo.unlink(missing_ok=True)
-                almacen.borrar(viejo)
+            for viejo in rutas_perfil(user["id"], tipo):
+                almacenamiento.eliminar(viejo)
+            _sin_perfil.add((user["id"], tipo))
             flash("Imagen quitada.", "ok")
             return redirect(url_for("perfil"))
         archivo = request.files.get("imagen")
@@ -981,11 +1019,11 @@ def perfil():
             flash("Elige una imagen JPG, PNG o WEBP.", "error")
             return redirect(url_for("perfil"))
         ext = archivo.filename.rsplit(".", 1)[1].lower()
-        for viejo in UPLOAD_PERFILES.glob(f"{user['id']}-{tipo}.*"):
-            viejo.unlink(missing_ok=True)
-            almacen.borrar(viejo)
+        for viejo in rutas_perfil(user["id"], tipo):
+            almacenamiento.eliminar(viejo)
         archivo.save(UPLOAD_PERFILES / f"{user['id']}-{tipo}.{ext}")
-        almacen.guardar(UPLOAD_PERFILES / f"{user['id']}-{tipo}.{ext}")
+        almacenamiento.guardar(UPLOAD_PERFILES / f"{user['id']}-{tipo}.{ext}")
+        _sin_perfil.discard((user["id"], tipo))
         flash("Foto de perfil actualizada." if tipo == "foto" else "Portada actualizada.", "ok")
         return redirect(url_for("perfil"))
 
@@ -997,7 +1035,9 @@ def perfil():
         "solucionado": sum(r["estado"] == "Solucionado" for r in reportes),
     }
     version = {t: int(p.stat().st_mtime) if (p := imagen_perfil(user["id"], t)) else None for t in ("foto", "portada")}
-    return render_template("perfil.html", reportes=reportes, resumen=resumen, version=version)
+    return render_template("perfil.html", reportes=reportes, resumen=resumen, version=version,
+                           extra=cuentas_extra.extra(user["id"]),
+                           correo_pendiente=cuentas_extra.correo_pendiente(user["id"]))
 
 
 @app.route("/perfil/imagen/<tipo>/<int:uid>")
@@ -1009,6 +1049,9 @@ def perfil_imagen(tipo: str, uid: int):
     archivo = imagen_perfil(uid, tipo)
     if not archivo:
         abort(404)
+    firmada = almacenamiento.url(archivo, expira=300)
+    if firmada:
+        return redirect(firmada)
     return send_from_directory(UPLOAD_PERFILES, archivo.name, max_age=0)
 
 
@@ -1016,6 +1059,9 @@ def perfil_imagen(tipo: str, uid: int):
 @login_required("ciudadano")
 def reportar():
     user = usuario_actual()
+    if cuentas_extra.correo_pendiente(user["id"]):
+        flash("Confirma tu correo antes de reportar: abre el enlace que te enviamos o pide uno nuevo aquí.", "error")
+        return redirect(url_for("perfil"))
     if user["estado"] != "Verificado":
         flash("Tu cuenta aún no está verificada. Espera a que el administrador valide tu DNI.", "error")
         return redirect(url_for("perfil"))
@@ -1096,11 +1142,12 @@ def reportar():
             f"Tu reporte {reporte['codigo']} fue registrado y asignado a "
             f"{catalogo['area_nombre']}. Estado: Reportado.",
         )
-        crear_alertas(
-            f"Nueva incidencia {reporte['codigo']} ({catalogo['categoria_nombre']}) asignada a {catalogo['area_nombre']}.",
-            reporte_id=reporte["id"],
-            area_id=catalogo["area_id"],
-        )
+        if not cuentas_extra.es_demo(user["id"]):  # los reportes demo no llegan a las entidades
+            crear_alertas(
+                f"Nueva incidencia {reporte['codigo']} ({catalogo['categoria_nombre']}) asignada a {catalogo['area_nombre']}.",
+                reporte_id=reporte["id"],
+                area_id=catalogo["area_id"],
+            )
         flash(
             f"Incidencia registrada. Código {reporte['codigo']}. Área asignada: {catalogo['area_nombre']}.",
             "ok",
@@ -1114,7 +1161,9 @@ def reportar():
 @login_required("ciudadano")
 def mis_reportes():
     user = usuario_actual()
-    return render_template("mis_reportes.html", reportes=listar_reportes(usuario_id=user["id"]))
+    pag = paginacion(contar_reportes(usuario_id=user["id"]), pagina_actual())
+    return render_template("mis_reportes.html", reportes=listar_reportes(usuario_id=user["id"], pagina=pag["pagina"]),
+                           paginacion=pag)
 
 
 @app.route("/consultar", methods=["GET", "POST"])
@@ -1156,11 +1205,13 @@ def panel():
     user = usuario_actual()
     estado = request.args.get("estado") or None
     area_id = user["area_id"]
-    reportes = listar_reportes(estado=estado, area_id=area_id) if area_id else []
+    pag = paginacion(contar_reportes(estado=estado, area_id=area_id) if area_id else 0, pagina_actual())
+    reportes = listar_reportes(estado=estado, area_id=area_id, pagina=pag["pagina"]) if area_id else []
     areas = get_db().execute("SELECT * FROM areas ORDER BY nombre").fetchall()
     return render_template(
         "municipalidad.html",
         reportes=reportes,
+        paginacion=pag,
         areas=areas,
         estado_filtro=estado or "",
         area_filtro=area_id or "",
@@ -1171,6 +1222,11 @@ def panel():
 @login_required("operador")
 def alertas():
     user = usuario_actual()
+    total = get_db().execute(
+        "SELECT COUNT(*) FROM alertas al JOIN reportes r ON r.id = al.reporte_id WHERE al.usuario_id = ? AND r.area_id = ?",
+        (user["id"], user["area_id"]),
+    ).fetchone()[0]
+    pag = paginacion(total, pagina_actual())
     filas = get_db().execute(
         """
         SELECT al.*, r.codigo AS reporte_codigo, r.lat, r.lng, r.estado AS reporte_estado
@@ -1178,10 +1234,11 @@ def alertas():
         JOIN reportes r ON r.id = al.reporte_id
         WHERE al.usuario_id = ? AND r.area_id = ?
         ORDER BY al.id DESC
+        LIMIT ? OFFSET ?
         """,
-        (user["id"],user["area_id"]),
+        (user["id"], user["area_id"], POR_PAGINA, (pag["pagina"] - 1) * POR_PAGINA),
     ).fetchall()
-    return render_template("alertas.html", alertas=filas)
+    return render_template("alertas.html", alertas=filas, paginacion=pag)
 
 
 @app.route("/alertas/leer-todas", methods=["POST"])
@@ -1361,9 +1418,12 @@ def cuentas():
     if gestion and request.args.get("area_id",type=int):
         condiciones.append("u.area_id=?"); params.append(request.args.get("area_id",type=int))
     if condiciones: sql += " WHERE " + " AND ".join(condiciones)
+    total = db.execute("SELECT COUNT(*) FROM (" + sql + ") t", params).fetchone()[0]
+    pag = paginacion(total, pagina_actual())
     sql += " ORDER BY u.nombre,u.id" if gestion else " ORDER BY CASE WHEN r.estado='Pendiente' THEN 0 ELSE 1 END,r.id DESC"
-    filas = db.execute(sql, params).fetchall()
-    return render_template("cuentas.html", gestion=gestion, estados=estados, areas=areas,
+    sql += " LIMIT ? OFFSET ?"
+    filas = db.execute(sql, [*params, POR_PAGINA, (pag["pagina"] - 1) * POR_PAGINA]).fetchall()
+    return render_template("cuentas.html", gestion=gestion, estados=estados, areas=areas, paginacion=pag,
                            personas=filas if gestion else [], recuperaciones=[] if gestion else filas)
 
 
@@ -1415,6 +1475,10 @@ def cuenta_detalle(uid: int):
                 "UPDATE usuarios SET estado = 'Verificado', verificado_en = ?, motivo = NULL WHERE id = ?",
                 (ahora, uid),
             )
+            if cuentas_extra.extra(uid) and not cuentas_extra.extra(uid)["dni_verificado"]:
+                # El administrador revisó el DNI a mano: queda como fuente de la verificación.
+                cuentas_extra.guardar_extra(uid, dni_verificado=1, fecha_verificacion=ahora,
+                                            fuente_verificacion="administrador", revision_motivo=None)
             flash(f"{persona['nombre']} quedó verificado.", "ok")
         elif accion == "rechazar":
             db.execute(
@@ -1431,7 +1495,9 @@ def cuenta_detalle(uid: int):
         db.commit()
         return redirect(url_for("cuenta_detalle", uid=uid))
     areas = db.execute("SELECT * FROM areas ORDER BY nombre").fetchall() if persona["rol"]=="operador" else []
-    return render_template("cuenta_detalle.html", persona=persona, areas=areas)
+    fila_extra = cuentas_extra.extra(uid)
+    validacion = json.loads(fila_extra["dni_validacion"] or "{}") if fila_extra else {}
+    return render_template("cuenta_detalle.html", persona=persona, areas=areas, extra=fila_extra, validacion=validacion)
 
 
 @app.route("/admin/dni/<nombre>")
@@ -1439,6 +1505,14 @@ def cuenta_detalle(uid: int):
 def ver_dni(nombre: str):
     seguro = Path(nombre).name
     destino = UPLOAD_DNI / seguro
+    if almacenamiento.backend().remoto:
+        # Bucket privado: URL firmada que vence en 5 minutos (solo llega aquí un administrador).
+        if not get_db().execute("SELECT id FROM usuarios WHERE dni_foto = ?", (seguro,)).fetchone():
+            abort(404)
+        respuesta = redirect(almacenamiento.url(destino, expira=300))
+        respuesta.headers["Cache-Control"] = "no-store"
+        respuesta.headers["Referrer-Policy"] = "no-referrer"
+        return respuesta
     if not destino.exists():
         abort(404)
     return send_from_directory(UPLOAD_DNI, seguro)
@@ -1482,6 +1556,86 @@ def resolver_recuperacion(rid: int):
 
 import recuperacion_correo
 recuperacion_correo.instalar(app, get_db, siguiente_codigo, crear_alertas, login_required, BASE_DIR)
+
+# ---------------------------------------------------------------- mejoras (ver MEJORAS.md)
+import api_auth  # noqa: E402
+import cuentas_extra  # noqa: E402
+import dni_servicio  # noqa: E402
+import limites  # noqa: E402
+import soporte  # noqa: E402
+import tareas  # noqa: E402
+
+_este_modulo = sys.modules[__name__]
+limites.instalar(_este_modulo)
+cuentas_extra.instalar(_este_modulo)
+api_auth.instalar(_este_modulo)
+dni_servicio.instalar(_este_modulo)
+soporte.instalar(_este_modulo)
+tareas.instalar(_este_modulo)
+print(f"[inicio] OCR del DNI: {'activo (Tesseract)' if imagenes.ocr_disponible() else 'no disponible: se exige la proporción de tarjeta'} · "
+      f"almacenamiento: {almacenamiento.backend().nombre} · correo: {recuperacion_correo.proveedor_correo()} · "
+      f"DNI: {os.environ.get('DNI_PROVIDER') or 'sin proveedor'}", flush=True)
+
+
+@app.before_request
+def forzar_https():
+    """En el sitio público (Render) toda visita por http se redirige a https."""
+    if app.config["PUBLIC_TUNNEL"] and request.headers.get("X-Forwarded-Proto", "").lower() == "http":
+        return redirect(request.url.replace("http://", "https://", 1), code=301)
+
+
+@app.after_request
+def cabeceras_https(respuesta):
+    if app.config["PUBLIC_TUNNEL"] and (request.is_secure or request.headers.get("X-Forwarded-Proto") == "https"):
+        respuesta.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    return respuesta
+
+
+@app.template_filter("miniatura")
+def miniatura(nombre: str) -> str:
+    """Nombre de la miniatura de una foto de reporte, si existe."""
+    mini = imagenes.nombre_miniatura(nombre or "")
+    return mini if nombre and (UPLOAD_FOTOS / mini).exists() else nombre
+
+
+def minificar_css() -> str:
+    """Genera static/css/style.min.css (sin comentarios ni espacios sobrantes) y devuelve su nombre."""
+    origen = BASE_DIR / "static" / "css" / "style.css"
+    destino = origen.with_name("style.min.css")
+    try:
+        if not destino.exists() or destino.stat().st_mtime < origen.stat().st_mtime:
+            css = re.sub(r"/\*.*?\*/", "", origen.read_text(encoding="utf-8"), flags=re.S)
+            css = re.sub(r"\s+", " ", css)
+            css = re.sub(r"\s*([{};,>])\s*", r"\1", css).replace(";}", "}")
+            destino.write_text(css.strip(), encoding="utf-8")
+        return "css/style.min.css"
+    except OSError:
+        return "css/style.css"
+
+
+app.jinja_env.globals["hoja_estilos"] = minificar_css()
+app.jinja_env.globals["ocr_dni_activo"] = imagenes.ocr_disponible
+app.jinja_env.globals["dni_mock_activo"] = lambda: os.environ.get("DNI_PROVIDER", "").strip().lower() == "mock"
+
+COMPRIMIBLES = ("text/html", "text/css", "application/javascript", "text/javascript", "application/json", "image/svg+xml")
+
+
+@app.after_request
+def comprimir(respuesta):
+    """Comprime con gzip las páginas, estilos, scripts y JSON (las fotos ya vienen comprimidas)."""
+    if (respuesta.status_code != 200 or "gzip" not in request.headers.get("Accept-Encoding", "")
+            or respuesta.headers.get("Content-Encoding") or respuesta.is_streamed and not respuesta.direct_passthrough
+            or not (respuesta.mimetype or "").startswith(COMPRIMIBLES)):
+        return respuesta
+    respuesta.direct_passthrough = False
+    datos = respuesta.get_data()
+    if len(datos) < 1024:
+        return respuesta
+    respuesta.set_data(gzip.compress(datos, compresslevel=6))
+    respuesta.headers["Content-Encoding"] = "gzip"
+    respuesta.headers["Content-Length"] = str(len(respuesta.get_data()))
+    respuesta.vary.add("Accept-Encoding")
+    return respuesta
 
 
 if __name__ == "__main__":

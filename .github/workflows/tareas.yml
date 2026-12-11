@@ -1,0 +1,33 @@
+# Ejecuta cada hora las tareas de mantenimiento de Puno Reporta (Render gratis no tiene Cron Jobs).
+# Configura en GitHub → Settings → Secrets and variables → Actions:
+#   - Secret   TAREAS_TOKEN : el mismo valor que la variable TAREAS_TOKEN de Render.
+#   - Variable PUNO_URL     : https://reportapuno.com (opcional; es el valor por defecto).
+# Nota: GitHub desactiva los workflows programados tras 60 días sin actividad en el repositorio.
+name: Tareas programadas
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ejecutar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Llamar a /tareas/ejecutar
+        env:
+          TAREAS_TOKEN: ${{ secrets.TAREAS_TOKEN }}
+          PUNO_URL: ${{ vars.PUNO_URL || 'https://reportapuno.com' }}
+        run: |
+          if [ -z "$TAREAS_TOKEN" ]; then
+            echo "Falta el secret TAREAS_TOKEN." >&2
+            exit 1
+          fi
+          # Render gratis puede tardar ~1 minuto en despertar: se dan reintentos y tiempo de espera amplio.
+          curl --fail-with-body --silent --show-error \
+               --retry 3 --retry-delay 30 --retry-all-errors --max-time 120 \
+               -X POST -H "X-Tareas-Token: $TAREAS_TOKEN" \
+               "$PUNO_URL/tareas/ejecutar"
