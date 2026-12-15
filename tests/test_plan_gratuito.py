@@ -241,14 +241,38 @@ def test_migrar_archivos(tmp_path, s3):
     assert s3.objetos == {("privado", "dni/a.jpg"): b"dni", ("publico", "fotos/b.jpg"): b"foto"}
 
 
-def test_s3_requiere_variables(monkeypatch):
+def test_s3_incompleto_usa_local_con_aviso(monkeypatch, capsys):
+    """Una variable S3 faltante no debe tumbar el sitio: se usa el disco y queda el aviso en el log."""
     almacenamiento.usar(None)
     monkeypatch.setenv("ALMACENAMIENTO", "s3")
     monkeypatch.delenv("S3_ENDPOINT", raising=False)
-    with pytest.raises(RuntimeError) as excinfo:
-        almacenamiento.backend()
-    assert "S3_ENDPOINT" in str(excinfo.value)
+    assert almacenamiento.backend().nombre == "local"
+    assert "S3_ENDPOINT" in capsys.readouterr().out
     almacenamiento.usar(None)
+
+
+def test_clave_de_sesion_sin_variable_se_guarda_en_la_base(monkeypatch):
+    """Sin PUNO_SECRET_KEY y con PostgreSQL, la clave se crea una vez y se reutiliza en cada arranque."""
+    import almacen
+    guardada = {}
+
+    class Conexion:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def execute(self, sql, params=()):
+            if sql.startswith("INSERT"):
+                guardada.setdefault("sesion", params[0])
+            return SimpleNamespace(fetchone=lambda: (guardada.get("sesion"),))
+
+    monkeypatch.delenv("PUNO_SECRET_KEY", raising=False)
+    monkeypatch.setattr(almacen, "activo", lambda: True)
+    monkeypatch.setattr(almacen, "_conectar", Conexion)
+    primera, segunda = m.clave_sesion_local(), m.clave_sesion_local()
+    assert primera == segunda and len(primera) > 40
 
 
 # ---------------------------------------------------------------- 3. Tareas sin cron

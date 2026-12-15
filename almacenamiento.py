@@ -132,7 +132,11 @@ def backend() -> Almacenamiento:
             faltan = [v for v in ("S3_ENDPOINT", "S3_ACCESS_KEY", "S3_SECRET_KEY", "S3_BUCKET_PRIVADO")
                       if not os.environ.get(v, "").strip()]
             if faltan:
-                raise RuntimeError("ALMACENAMIENTO=s3 requiere las variables: " + ", ".join(faltan))
+                # No se detiene el sitio: se usa el disco (con copia en PostgreSQL) y queda el aviso en el log.
+                print("[almacenamiento] AVISO: ALMACENAMIENTO=s3 requiere las variables: " + ", ".join(faltan)
+                      + ". Se usa el almacenamiento local hasta configurarlas.", flush=True)
+                _backend = AlmacenamientoLocal()
+                return _backend
             privado = os.environ["S3_BUCKET_PRIVADO"].strip()
             _backend = AlmacenamientoS3(crear_cliente_s3(), os.environ.get("S3_BUCKET_PUBLICO", "").strip() or privado, privado)
         else:

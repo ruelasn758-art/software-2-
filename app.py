@@ -71,6 +71,15 @@ def clave_sesion_local():
     # En hostings con disco temporal, una clave fija evita cerrar sesiones al reiniciar.
     if os.environ.get("PUNO_SECRET_KEY", "").strip():
         return os.environ["PUNO_SECRET_KEY"].strip()
+    if almacen.activo():
+        # Render sin PUNO_SECRET_KEY: clave guardada en PostgreSQL (el disco se borra al reiniciar).
+        try:
+            clave = almacen.clave_persistente()
+            print("[inicio] AVISO: falta PUNO_SECRET_KEY; se usa la clave de sesión guardada en la base. "
+                  "Conviene definirla en Render → Environment.", flush=True)
+            return clave
+        except Exception as error:
+            print(f"[inicio] AVISO: no se pudo leer la clave de sesión de la base ({type(error).__name__}).", flush=True)
     archivo = BASE_DIR / "private" / "security" / "session-key.txt"
     archivo.parent.mkdir(parents=True, exist_ok=True)
     try:

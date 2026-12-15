@@ -27,13 +27,12 @@ from pathlib import Path
 
 from werkzeug.security import generate_password_hash
 
-# En producción la clave de sesión y de firma de tokens debe ser fija: si se generara una al azar,
-# cada reinicio cerraría las sesiones e invalidaría los enlaces y tokens ya enviados.
+# En producción la clave de sesión y de firma de tokens debe ser fija: si fuera al azar, cada reinicio
+# cerraría las sesiones e invalidaría los enlaces y tokens ya enviados. Si falta PUNO_SECRET_KEY, la app
+# usa una clave guardada en PostgreSQL (app.clave_sesion_local) en lugar de dejar el sitio sin actualizar.
 if not os.environ.get("PUNO_SECRET_KEY", "").strip():
-    raise RuntimeError(
-        "Falta la variable de entorno PUNO_SECRET_KEY en Render (Environment). Genera una con: "
-        "python -c \"import secrets; print(secrets.token_urlsafe(48))\""
-    )
+    print("[inicio] AVISO: falta PUNO_SECRET_KEY en Render (Environment). Genera una con: "
+          "python -c \"import secrets; print(secrets.token_urlsafe(48))\"", flush=True)
 
 import app as sistema  # noqa: E402
 

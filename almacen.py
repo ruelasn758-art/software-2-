@@ -34,6 +34,22 @@ def activo() -> bool:
     return bool(os.environ.get("DATABASE_URL", "").strip()) and bool(database_backend.configuracion())
 
 
+def clave_persistente() -> str | None:
+    """Clave de sesión guardada en PostgreSQL, para cuando falta PUNO_SECRET_KEY en Render.
+
+    Se genera una sola vez y se reutiliza en cada reinicio, así no se cierran las sesiones
+    ni se invalidan los enlaces enviados. Devuelve None si no hay base PostgreSQL.
+    """
+    if not activo():
+        return None
+    import secrets
+    with _conectar() as conn:
+        conn.execute("CREATE TABLE IF NOT EXISTS public.app_secreto (nombre TEXT PRIMARY KEY, valor TEXT NOT NULL)")
+        conn.execute("INSERT INTO public.app_secreto (nombre, valor) VALUES ('sesion', %s) ON CONFLICT (nombre) DO NOTHING",
+                     (secrets.token_urlsafe(48),))
+        return conn.execute("SELECT valor FROM public.app_secreto WHERE nombre = 'sesion'").fetchone()[0]
+
+
 def _conectar():
     import psycopg
     config = database_backend.configuracion()
