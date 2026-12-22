@@ -1,7 +1,8 @@
 # Ejecuta cada hora las tareas de mantenimiento de Puno Reporta (Render gratis no tiene Cron Jobs).
 # Configura en GitHub → Settings → Secrets and variables → Actions:
 #   - Secret   TAREAS_TOKEN : el mismo valor que la variable TAREAS_TOKEN de Render.
-#   - Variable PUNO_URL     : https://reportapuno.com (opcional; es el valor por defecto).
+#   - Variable PUNO_URL     : opcional; por defecto https://software-2-kt65.onrender.com
+#     (la URL de Render no depende del dominio propio).
 # Nota: GitHub desactiva los workflows programados tras 60 días sin actividad en el repositorio.
 name: Tareas programadas
 
@@ -20,7 +21,7 @@ jobs:
       - name: Llamar a /tareas/ejecutar
         env:
           TAREAS_TOKEN: ${{ secrets.TAREAS_TOKEN }}
-          PUNO_URL: ${{ vars.PUNO_URL || 'https://reportapuno.com' }}
+          PUNO_URL: ${{ vars.PUNO_URL || 'https://software-2-kt65.onrender.com' }}
         run: |
           if [ -z "$TAREAS_TOKEN" ]; then
             echo "Falta el secret TAREAS_TOKEN." >&2

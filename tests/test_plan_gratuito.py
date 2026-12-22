@@ -386,12 +386,12 @@ def test_proporcion_de_tarjeta_sin_ocr(monkeypatch, ancho, alto, valida):
 
 def test_con_ocr_no_se_exige_la_proporcion(monkeypatch):
     monkeypatch.setattr(imagenes, "_ocr", True)
-    monkeypatch.setattr(imagenes, "leer_dni_ocr", lambda imagen: ["12345678"])
+    monkeypatch.setattr(imagenes, "leer_ocr", lambda imagen: "DNI 12345678")
     archivo = SimpleNamespace(read=imagen_prueba(1600, 600).read, stream=BytesIO())
     errores, resultado = imagenes.validar_dni(archivo, "12345678")
     assert not errores and resultado["ocr"] == "coincide"
 
 
-def test_formulario_avisa_la_proporcion(cliente, monkeypatch):
-    monkeypatch.setattr(imagenes, "_ocr", False)
-    assert 'data-exigir-proporcion="1"' in cliente.get("/registro").get_data(as_text=True)
+def test_formulario_de_registro_sin_foto_del_dni(cliente):
+    html = cliente.get("/registro").get_data(as_text=True)
+    assert 'name="dni_foto"' not in html and 'name="dni"' in html

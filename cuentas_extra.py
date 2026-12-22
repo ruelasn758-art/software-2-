@@ -502,6 +502,10 @@ def evaluar_aprobacion(uid: int) -> bool:
     reniec = validacion.get("reniec")
     if validacion.get("ocr") == "no_coincide":
         motivo = "El número leído en la foto del DNI no coincide con el DNI escrito."
+    elif validacion.get("ocr_nombre") == "no_coincide":
+        motivo = "Los nombres leídos en la foto del DNI no coinciden con los registrados en RENIEC."
+    elif validacion.get("ocr") == "ilegible" and validacion.get("ocr_nombre") != "coincide":
+        motivo = "No se pudo leer la foto del DNI para compararla con RENIEC: revísala a mano."
     elif validacion.get("google") == "no_coincide":
         motivo = "El nombre de la cuenta de Google no coincide con el registrado en RENIEC."
     elif fila["dni_verificado"] and fila["fuente_verificacion"] == "mock" and not fila["es_demo"]:
@@ -635,11 +639,13 @@ def registrar_ciudadano(form, dni_foto, *, google: dict | None = None):
 
     validacion: dict = {}
     if not dni_foto or not dni_foto.filename:
-        errores.append("Sube una foto nítida de tu DNI.")
+        dni_foto = None  # la foto es opcional: basta el número de DNI validado con RENIEC
+        validacion["foto"] = "sin_foto"
     elif not s.allowed_file(dni_foto.filename):
         errores.append("La foto del DNI debe ser JPG, PNG o WEBP.")
     else:
-        errores_foto, validacion = imagenes.validar_dni(dni_foto, dni)
+        # Con OCR, el número y los nombres de la foto se comparan con el DNI escrito y con RENIEC.
+        errores_foto, validacion = imagenes.validar_dni(dni_foto, dni, oficial)
         errores.extend(errores_foto)
     db = s.get_db()
     if db.execute("SELECT id FROM usuarios WHERE usuario = ?", (usuario,)).fetchone():
@@ -659,7 +665,7 @@ def registrar_ciudadano(form, dni_foto, *, google: dict | None = None):
     if google and oficial and google.get("nombre"):
         # Comparación flexible: sin tildes, mayúsculas ni orden de las palabras.
         validacion["google"] = "coincide" if dni_servicio.nombres_coinciden(google["nombre"], oficial) else "no_coincide"
-    archivo = guardar_dni(dni_foto, validacion.pop("extension", "jpg"))
+    archivo = guardar_dni(dni_foto, validacion.pop("extension", "jpg")) if dni_foto else None
     db.execute(
         """
         INSERT INTO usuarios (

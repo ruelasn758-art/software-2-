@@ -63,7 +63,7 @@ def test_dni_se_guarda_fuera_de_static_con_nombre_aleatorio(cliente):
 
 
 def test_ocr_compara_el_numero(monkeypatch):
-    monkeypatch.setattr(imagenes, "leer_dni_ocr", lambda imagen: ["12345678"])
+    monkeypatch.setattr(imagenes, "leer_ocr", lambda imagen: "DNI 12345678")
     archivo = type("F", (), {"read": imagen_prueba().read, "stream": BytesIO()})()
     errores_ok, resultado = imagenes.validar_dni(archivo, "12345678")
     assert not errores_ok and resultado["ocr"] == "coincide"
@@ -228,7 +228,7 @@ def test_aprobacion_automatica_con_reniec(cliente, correos, monkeypatch):
 
 def test_solo_ocr_no_aprueba_y_ocr_distinto_va_a_revision(cliente, correos, monkeypatch):
     datos = datos_registro()
-    monkeypatch.setattr(imagenes, "leer_dni_ocr", lambda imagen: ["11111111"])
+    monkeypatch.setattr(imagenes, "leer_ocr", lambda imagen: "DNI 11111111")
     cliente.post("/registro", data=datos)
     cliente.get(enlace_de(correos[-1][2]))
     persona = fila("SELECT u.estado, ce.revision_motivo FROM usuarios u JOIN cuenta_extra ce ON ce.usuario_id = u.id WHERE u.usuario = ?", (datos["usuario"],))
@@ -344,3 +344,85 @@ def test_whatsapp_configurable(cliente, monkeypatch):
     assert "wa.me" not in errores(cliente.get("/ayuda"))
     monkeypatch.setenv("WHATSAPP_SOPORTE", "51 951 234 567")
     assert "https://wa.me/51951234567" in errores(cliente.get("/ayuda"))
+
+
+# ---------------------------------------------------------------- Foto del DNI frente a RENIEC (OCR)
+
+TEXTO_DNI = """REPUBLICA DEL PERU  DOCUMENTO NACIONAL DE IDENTIDAD
+DNI {dni}  Primer Apellido QUISPE  Segundo Apellido MAMANl  Pre Nombres MARIA ELENA
+Sexo F  Fecha de Nacimiento 12 03 1990"""
+
+
+def test_ocr_compara_nombres_con_reniec():
+    import dni_servicio
+    oficial = dni_servicio.DatosDni("12345678", "MARIA ELENA", "QUISPE", "MAMANI")
+    # "MAMANl" (l en vez de I) es un error típico del OCR y se tolera.
+    assert imagenes.comparar_nombres_ocr(TEXTO_DNI.format(dni="12345678"), oficial) == "coincide"
+    otro = dni_servicio.DatosDni("12345678", "JUAN CARLOS", "CONDORI", "APAZA")
+    assert imagenes.comparar_nombres_ocr(TEXTO_DNI.format(dni="12345678"), otro) == "no_coincide"
+    assert imagenes.comparar_nombres_ocr("@@ 12", oficial) == "ilegible"
+
+
+def test_validar_dni_con_oficial(monkeypatch):
+    import dni_servicio
+    monkeypatch.setattr(imagenes, "leer_ocr", lambda imagen: TEXTO_DNI.format(dni="12345678"))
+    oficial = dni_servicio.DatosDni("12345678", "MARIA ELENA", "QUISPE", "MAMANI")
+    archivo = type("F", (), {"read": imagen_prueba().read, "stream": BytesIO()})()
+    errores, resultado = imagenes.validar_dni(archivo, "12345678", oficial)
+    assert not errores and resultado["ocr"] == "coincide" and resultado["ocr_nombre"] == "coincide"
+
+
+def test_ocr_falla_va_a_revision(monkeypatch):
+    monkeypatch.setattr(imagenes, "_ocr", True)
+    monkeypatch.setattr(imagenes, "leer_ocr", lambda imagen: None)
+    archivo = type("F", (), {"read": imagen_prueba().read, "stream": BytesIO()})()
+    assert imagenes.validar_dni(archivo, "12345678")[1]["ocr"] == "ilegible"
+
+
+def test_ocr_space_envia_jpeg_pequeno(monkeypatch):
+    from PIL import Image
+    enviado = {}
+
+    class Respuesta:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return json.dumps({"IsErroredOnProcessing": False, "ParsedResults": [{"ParsedText": "DNI 12345678"}]}).encode()
+
+    def falso_urlopen(peticion, timeout):
+        enviado["datos"] = peticion.data
+        return Respuesta()
+
+    import urllib.request
+    monkeypatch.setenv("OCR_SPACE_API_KEY", "clave-prueba")
+    monkeypatch.setattr(urllib.request, "urlopen", falso_urlopen)
+    imagen = Image.new("RGB", (4000, 2500), "white")
+    assert imagenes._ocr_space(imagen) == "DNI 12345678"
+    assert len(imagenes._jpeg_para_ocr(imagen)) <= imagenes.OCR_SPACE_MAX_BYTES
+    assert b"apikey=clave-prueba" in enviado["datos"]
+
+
+@pytest.mark.parametrize("nombres_foto,aprobada", [("QUISPE MAMANI MARIA ELENA", True), ("CONDORI APAZA JUAN", False)])
+def test_aprobacion_exige_nombres_de_la_foto(cliente, correos, monkeypatch, nombres_foto, aprobada):
+    proveedor_real(monkeypatch)
+    dni = dni_mock(monkeypatch)
+    monkeypatch.setattr(imagenes, "leer_ocr", lambda imagen: f"DNI {dni} Apellidos y nombres {nombres_foto} Sexo F")
+    datos = datos_registro(dni=dni, nombre="")
+    cliente.post("/registro", data=datos)
+    cliente.get(enlace_de(correos[-1][2]))
+    persona = fila("SELECT u.estado, ce.revision_motivo FROM usuarios u JOIN cuenta_extra ce ON ce.usuario_id = u.id "
+                   "WHERE u.usuario = ?", (datos["usuario"],))
+    if aprobada:
+        assert persona["estado"] == "Verificado"
+    else:
+        assert persona["estado"] == "Pendiente" and "nombres leídos en la foto" in persona["revision_motivo"]
+
+
+def test_registro_sin_foto_solo_con_dni(cliente, correos, monkeypatch):
+    proveedor_real(monkeypatch)
+    datos = datos_registro(dni=dni_mock(monkeypatch), nombre="")
+    del datos["dni_foto"]
+    cliente.post("/registro", data=datos)
+    persona = fila("SELECT u.nombre, u.dni_foto FROM usuarios u WHERE u.usuario = ?", (datos["usuario"],))
+    assert persona["nombre"] == "MARIA ELENA QUISPE MAMANI" and persona["dni_foto"] is None
+    cliente.get(enlace_de(correos[-1][2]))
+    assert fila("SELECT estado FROM usuarios WHERE usuario = ?", (datos["usuario"],))["estado"] == "Verificado"

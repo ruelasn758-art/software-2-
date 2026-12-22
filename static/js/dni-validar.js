@@ -71,6 +71,8 @@
   // Sin JavaScript los campos quedan editables; con JavaScript se llenan desde RENIEC.
   editables(false);
   dni.addEventListener("blur", consultar);
+  // Enter en el DNI consulta RENIEC en vez de enviar el formulario incompleto.
+  dni.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); consultar(); } });
   dni.addEventListener("change", consultar);
   if (dni.value) consultar();
 

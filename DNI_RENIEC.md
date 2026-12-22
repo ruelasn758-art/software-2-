@@ -40,6 +40,17 @@ Navegador ──POST /api/dni/validar { dni }──> Flask ──> DniService �
 4. Con **Google**, el nombre de Google se compara con el de RENIEC sin tildes, sin mayúsculas y sin importar el orden. Si no coincide, la cuenta va a revisión.
 5. Se guarda `dni_verificado`, `fecha_verificacion` y `fuente_verificacion` (`apisnetpe`, `decolecta`, `mock` o `administrador`). **DNI verificado + correo confirmado = cuenta aprobada sola**; si falta algo, va a la cola del administrador con el motivo.
 
+## Foto del DNI frente a RENIEC (OCR)
+
+Con `OCR_SPACE_API_KEY` configurada, el servidor lee la foto del DNI con [OCR.space](https://ocr.space/ocrapi) (funciona en Render gratis, donde no se puede instalar Tesseract) y compara:
+
+- **El número** de la foto con el DNI escrito (`ocr`: `coincide` / `no_coincide` / `ilegible`).
+- **Los apellidos y el primer nombre** de la foto con los de RENIEC (`ocr_nombre`). Se toleran errores típicos del OCR, como una letra mal leída.
+
+La cuenta solo se aprueba sola si RENIEC encuentra el DNI, el correo está confirmado y la foto no contradice a RENIEC. Si el número o los nombres de la foto no coinciden, o si la foto no se pudo leer, la cuenta va a la cola del administrador con el motivo. Sin `OCR_SPACE_API_KEY` (y sin Tesseract) solo se exige que la foto tenga forma de tarjeta.
+
+**Clave gratis:** entra a https://ocr.space/ocrapi/freekey, escribe tu correo y te llega la clave. Agrégala en Render → **Environment** como `OCR_SPACE_API_KEY`. El plan gratuito permite 25 000 lecturas al mes y fotos de hasta 1 MB; el servidor reduce la foto antes de enviarla.
+
 ## Protección de datos (Ley N.° 29733)
 
 - Casilla obligatoria de consentimiento con un enlace a la [política de privacidad](templates/privacidad.html) (`/privacidad`). Se guarda la fecha del consentimiento.

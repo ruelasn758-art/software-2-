@@ -1581,7 +1581,7 @@ api_auth.instalar(_este_modulo)
 dni_servicio.instalar(_este_modulo)
 soporte.instalar(_este_modulo)
 tareas.instalar(_este_modulo)
-print(f"[inicio] OCR del DNI: {'activo (Tesseract)' if imagenes.ocr_disponible() else 'no disponible: se exige la proporción de tarjeta'} · "
+print(f"[inicio] OCR del DNI: {'activo (' + imagenes.nombre_ocr() + ')' if imagenes.ocr_disponible() else 'no disponible: se exige la proporción de tarjeta'} · "
       f"almacenamiento: {almacenamiento.backend().nombre} · correo: {recuperacion_correo.proveedor_correo()} · "
       f"DNI: {os.environ.get('DNI_PROVIDER') or 'sin proveedor'}", flush=True)
 

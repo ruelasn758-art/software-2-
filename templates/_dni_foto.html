@@ -1,7 +1,7 @@
 <div class="dni-foto">
-  <label for="dni_foto">Foto de tu DNI (frente, nítida)</label>
-  <input type="file" id="dni_foto" name="dni_foto" accept="image/png,image/jpeg,image/webp" required data-exigir-proporcion="{{ '0' if ocr_dni_activo() else '1' }}">
-  <p class="hint">JPG, PNG o WEBP · máximo 5 MB · al menos 800 × 500 px · con buena luz y enfocada{% if not ocr_dni_activo() %} · recortada al borde del DNI{% endif %}.</p>
+  <label for="dni_foto">Foto de tu DNI (opcional)</label>
+  <input type="file" id="dni_foto" name="dni_foto" accept="image/png,image/jpeg,image/webp" data-exigir-proporcion="{{ '0' if ocr_dni_activo() else '1' }}">
+  <p class="hint">Basta con tu número de DNI. Si subes la foto (frente, nítida), se compara con RENIEC. JPG, PNG o WEBP · máximo 5 MB · al menos 800 × 500 px · con buena luz y enfocada{% if not ocr_dni_activo() %} · recortada al borde del DNI{% endif %}.</p>
   <figure class="dni-preview" id="dni-preview" hidden>
     <img alt="Vista previa de la foto del DNI">
     <figcaption id="dni-estado" role="status"></figcaption>
